@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uncomputing Ancillas in Reversible Circuits — qsyndrome</title>
+  <meta name="description" content="How Toffoli-based reversible circuits simulate classical logic cleanly and why uncomputation is mandatory before interference.">
+  <link rel="alternate" type="application/rss+xml" title="qsyndrome RSS" href="/feed.xml">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/syntax.css">
+  <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
+  <script defer src="/assets/vendor/katex/katex.min.js"></script>
+  <script defer src="/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="/assets/js/math.js"></script>
+  <script defer src="/assets/js/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-brand" href="/">qsyndrome</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/topics/" class="nav-link is-active">Topics</a>
+        <a href="/series/" class="nav-link">Series</a>
+        <a href="/archive/" class="nav-link">Archive</a>
+        <a href="/about/" class="nav-link">About</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <span class="theme-icon-light" aria-hidden="true">&#9788;</span>
+          <span class="theme-icon-dark" aria-hidden="true">&#9790;</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+<div class="container post-shell has-toc">
+  <article class="post-article">
+    <header class="post-header">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/topics/quantum-computation/">Quantum Computation</a>
+      </nav>
+      <h1 class="post-title">Uncomputing Ancillas in Reversible Circuits</h1>
+      <p class="post-subtitle">How Toffoli-based reversible circuits simulate classical logic cleanly and why uncomputation is mandatory before interference.</p>
+      <div class="post-meta">
+        <time datetime="2026-12-18">2026-12-18</time>
+        <span aria-hidden="true">&middot;</span>
+        <span>2 min read</span>
+        <span aria-hidden="true">&middot;</span>
+        <a href="/topics/quantum-computation/">Quantum Computation</a>
+      </div>
+      <div class="tag-row">
+        <span class="tag-chip">#circuits</span>
+        <span class="tag-chip">#reversibility</span>
+        <span class="tag-chip">#complexity</span>
+      </div>
+    </header>
+
+
+    <details class="toc-mobile">
+      <summary>Contents</summary>
+      <nav aria-label="Table of contents">
+        <ul class="toc-list">
+          <li class="toc-item toc-level-2">
+            <a href="#from-irreversible-gates-to-toffoli">From Irreversible Gates to Toffoli</a>
+          </li>
+          <li class="toc-item toc-level-2">
+            <a href="#why-garbage-bits-break-interference">Why Garbage Bits Break Interference</a>
+          </li>
+          <li class="toc-item toc-level-2">
+            <a href="#toy-verification-of-uncomputation">Toy Verification of Uncomputation</a>
+          </li>
+        </ul>
+      </nav>
+    </details>
+
+    <div class="prose">
+      <p>Every quantum gate is unitary, and therefore invertible. Whenever a quantum algorithm invokes a classical subroutine <span class="math math-inline">\(f : \{0,1\}^n \to \{0,1\}^m\)</span> inside a superposition, we must embed <span class="math math-inline">\(f\)</span> into a reversible circuit without leaving stray garbage bits entangled with the computation.</p>
+<h2 id="from-irreversible-gates-to-toffoli">From Irreversible Gates to Toffoli <a class="heading-anchor" href="#from-irreversible-gates-to-toffoli" aria-label="Link to From Irreversible Gates to Toffoli">#</a></h2>
+<p>A classical <code>AND</code> gate maps <span class="math math-inline">\((a, b) \mapsto a \land b\)</span>, discarding one bit of information. Toffoli's 3-bit controlled-controlled-NOT gate (<span class="math math-inline">\(CCX\)</span>) restores reversibility via:</p>
+<div class="math math-display">
+\[\text{CCX}\ket{a, b, c} = \ket{a, b, c \oplus (a \land b)}.\]
+</div>
+<p>Setting the target wire <span class="math math-inline">\(c = 0\)</span> computes <span class="math math-inline">\(a \land b\)</span>; setting <span class="math math-inline">\(a = b = 1\)</span> flips <span class="math math-inline">\(c\)</span> (<code>NOT</code>); and fixing <span class="math math-inline">\(b = 1\)</span> yields <code>CNOT</code>. Together with <code>NOT</code> and fanout (also realized by <code>CNOT</code> onto <span class="math math-inline">\(\ket{0}\)</span>), <code>CCX</code> is universal for classical reversible computation.<sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup></p>
+<table>
+<thead>
+<tr>
+<th>Classical Gate</th>
+<th>Reversible Realization</th>
+<th>Ancilla Needed?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NOT(a)</code></td>
+<td><span class="math math-inline">\(\text{X}(a)\)</span></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>COPY(a)</code></td>
+<td><span class="math math-inline">\(\text{CNOT}(a, 0)\)</span></td>
+<td>Yes (<span class="math math-inline">\(1\)</span> bit)</td>
+</tr>
+<tr>
+<td><code>AND(a, b)</code></td>
+<td><span class="math math-inline">\(\text{CCX}(a, b, 0)\)</span></td>
+<td>Yes (<span class="math math-inline">\(1\)</span> bit)</td>
+</tr>
+<tr>
+<td><code>NAND(a, b)</code></td>
+<td><span class="math math-inline">\(\text{X}_3 \circ \text{CCX}(a, b, 0)\)</span></td>
+<td>Yes (<span class="math math-inline">\(1\)</span> bit)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="why-garbage-bits-break-interference">Why Garbage Bits Break Interference <a class="heading-anchor" href="#why-garbage-bits-break-interference" aria-label="Link to Why Garbage Bits Break Interference">#</a></h2>
+<p>Suppose a circuit implements <span class="math math-inline">\(U_f\)</span> carelessly by leaving intermediate scratchpad wires <span class="math math-inline">\(g(x)\)</span> around:</p>
+<div class="math math-display">
+\[\ket{x}\ket{0}\ket{0} \xrightarrow{U_f} \ket{x}\ket{f(x)}\ket{g(x)}.\]
+</div>
+<p>If we query <span class="math math-inline">\(U_f\)</span> on a uniform superposition <span class="math math-inline">\(\frac{1}{\sqrt{2^n}}\sum_x \ket{x}\)</span>, distinct inputs <span class="math math-inline">\(x \neq x'\)</span> with <span class="math math-inline">\(f(x) = f(x')\)</span> will still fail to interfere whenever <span class="math math-inline">\(g(x) \neq g(x')\)</span>, because the orthogonal <span class="math math-inline">\(\ket{g(x)}\)</span> states label the computational path.</p>
+<aside class="callout callout-remark"><div class="callout-title"><span class="callout-label">Remark</span> <span class="callout-name">(Bennett&#x27;s Uncomputation Trick)</span></div><div class="callout-body">
+<p>Let <span class="math math-inline">\(V\)</span> compute <span class="math math-inline">\(\ket{x}\ket{0}\ket{0} \mapsto \ket{x}\ket{y}\ket{g(x)}\)</span> where <span class="math math-inline">\(y\)</span> holds the desired output <span class="math math-inline">\(f(x)\)</span>. Copy <span class="math math-inline">\(y\)</span> onto a clean output register using <code>CNOT</code>, then apply <span class="math math-inline">\(V^\dagger\)</span>:
+<div class="math math-display">\[\ket{x}\ket{0}\ket{0}\ket{0} \xrightarrow{V} \ket{x}\ket{f(x)}\ket{g(x)}\ket{0} \xrightarrow{\text{CNOT}} \ket{x}\ket{f(x)}\ket{g(x)}\ket{f(x)} \xrightarrow{V^\dagger} \ket{x}\ket{0}\ket{0}\ket{f(x)}.\]</div>
+All ancillas return cleanly to <span class="math math-inline">\(\ket{0}\)</span> and factor out of the state, preserving interference in <span class="math math-inline">\(\BQP\)</span> algorithms.<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup></p>
+</div></aside>
+<h2 id="toy-verification-of-uncomputation">Toy Verification of Uncomputation <a class="heading-anchor" href="#toy-verification-of-uncomputation" aria-label="Link to Toy Verification of Uncomputation">#</a></h2>
+<p>In small state simulations, checking that ancillas reset to <span class="math math-inline">\(\ket{0}\)</span> is simply asserting their reduced state matches <span class="math math-inline">\(\ket{0\dots 0}\)</span>:</p>
+<pre><code class="language-python"><div class="code-block" data-lang="python"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">toffoli</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span> <span class="o">^</span> <span class="p">(</span><span class="n">a</span> <span class="o">&amp;</span> <span class="n">b</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">compute_and_uncompute</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">z</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+    <span class="c1"># Scratchpad s = x &amp; y, output out = (x &amp; y) &amp; z</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">toffoli</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">s</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">out</span> <span class="o">=</span> <span class="n">toffoli</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">s</span> <span class="o">=</span> <span class="n">toffoli</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span>  <span class="c1"># uncompute s</span>
+    <span class="k">return</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">s</span>
+
+<span class="k">for</span> <span class="n">bits</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)):</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">scratch</span> <span class="o">=</span> <span class="n">compute_and_uncompute</span><span class="p">(</span><span class="o">*</span><span class="n">bits</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">scratch</span> <span class="o">==</span> <span class="mi">0</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">bits</span><span class="p">,</span> <span class="s2">"-&gt; out:"</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="s2">"scratch:"</span><span class="p">,</span> <span class="n">scratch</span><span class="p">)</span>
+</pre></div>
+</div></code></pre>
+<p>Notice the cost: uncomputation doubles the gate count (plus one <code>CNOT</code> per output bit) while keeping workspace overhead clean and reusable across subroutines.</p>
+<hr class="footnotes-sep" />
+<section class="footnotes">
+<ol class="footnotes-list">
+<li id="fn1" class="footnote-item"><p>More precisely, Toffoli together with ancillas initialized to <span class="math math-inline">\(\ket{0}\)</span> and <span class="math math-inline">\(\ket{1}\)</span> simulates any classical boolean circuit with linear gate and space overhead. <a href="#fnref1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn2" class="footnote-item"><p>Charles H. Bennett, <em>Logical Reversibility of Computation</em>, IBM Journal of Research and Development 17(6), 1973. <a href="#fnref2" class="footnote-backref">↩︎</a></p>
+</li>
+</ol>
+</section>
+
+    </div>
+
+    <nav class="post-nav" aria-label="Post navigation">
+      <div class="post-nav-slot">
+      </div>
+      <div class="post-nav-slot post-nav-right">
+        <span class="post-nav-label">Newer</span>
+        <a href="/posts/stabilizer-syndromes/">Measuring Pauli Syndromes Without Collapsing the Codeword &rarr;</a>
+      </div>
+    </nav>
+  </article>
+
+  <aside class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sticky">
+      <div class="toc-title">On this page</div>
+      <ul class="toc-list">
+        <li class="toc-item toc-level-2">
+          <a href="#from-irreversible-gates-to-toffoli">From Irreversible Gates to Toffoli</a>
+        </li>
+        <li class="toc-item toc-level-2">
+          <a href="#why-garbage-bits-break-interference">Why Garbage Bits Break Interference</a>
+        </li>
+        <li class="toc-item toc-level-2">
+          <a href="#toy-verification-of-uncomputation">Toy Verification of Uncomputation</a>
+        </li>
+      </ul>
+    </div>
+  </aside>
+</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-copy">&copy; 2026 qsyndrome</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About — qsyndrome</title>
+  <meta name="description" content="About qsyndrome and this static site setup.">
+  <link rel="alternate" type="application/rss+xml" title="qsyndrome RSS" href="/feed.xml">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/syntax.css">
+  <script defer src="/assets/js/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-brand" href="/">qsyndrome</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/topics/" class="nav-link">Topics</a>
+        <a href="/series/" class="nav-link">Series</a>
+        <a href="/archive/" class="nav-link">Archive</a>
+        <a href="/about/" class="nav-link is-active">About</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <span class="theme-icon-light" aria-hidden="true">&#9788;</span>
+          <span class="theme-icon-dark" aria-hidden="true">&#9790;</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+<div class="container page-narrow">
+  <header class="page-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span aria-hidden="true">/</span> <span>About</span>
+    </nav>
+    <h1>About</h1>
+  </header>
+  <div class="prose">
+    <p><strong>qsyndrome</strong> is a notebook of short, self-contained posts on quantum information, quantum computation, and computer science.</p>
+<p>The focus is on compact, readable derivations and clean mental models rather than long survey articles:</p>
+<ul>
+<li><strong>Quantum Information</strong>: stabilizer codes, channels, entropy inequalities, and entanglement.</li>
+<li><strong>Quantum Computation</strong>: circuit identities, simulation algorithms, and complexity classes.</li>
+<li><strong>Computer Science</strong>: algorithms, logic, complexity theory, and systems notes.</li>
+</ul>
+<h2 id="site-setup">Site Setup <a class="heading-anchor" href="#site-setup" aria-label="Link to Site Setup">#</a></h2>
+<p>Everything here is compiled locally with a small Python script (<code>markdown-it-py</code>, <code>jinja2</code>, <code>pygments</code>) into static HTML, with KaTeX vendored locally so pages load with zero third-party network requests.</p>
+
+  </div>
+</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-copy">&copy; 2026 qsyndrome</span>
+    </div>
+  </footer>
+</body>
+</html>

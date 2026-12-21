@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Topics — qsyndrome</title>
+  <meta name="description" content="Browse notes by topic.">
+  <link rel="alternate" type="application/rss+xml" title="qsyndrome RSS" href="/feed.xml">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/syntax.css">
+  <script defer src="/assets/js/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-brand" href="/">qsyndrome</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/topics/" class="nav-link is-active">Topics</a>
+        <a href="/series/" class="nav-link">Series</a>
+        <a href="/archive/" class="nav-link">Archive</a>
+        <a href="/about/" class="nav-link">About</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <span class="theme-icon-light" aria-hidden="true">&#9788;</span>
+          <span class="theme-icon-dark" aria-hidden="true">&#9790;</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+<div class="container page-narrow">
+  <header class="page-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span aria-hidden="true">/</span> <span>Topics</span>
+    </nav>
+    <h1>Topics</h1>
+    <p class="lead">Notes organized by subject area.</p>
+  </header>
+
+  <div class="topic-hub-list">
+    <section class="topic-hub-item">
+      <div class="topic-hub-head">
+        <h2><a href="/topics/quantum-information/">Quantum Information</a></h2>
+        <span class="topic-count">1 note</span>
+      </div>
+      <p class="topic-hub-desc">Entropy, entanglement, channels, error correction, and stabilizer codes.</p>
+      <div class="tag-row">
+        <span class="tag-chip">#pauli-group</span>
+        <span class="tag-chip">#qec</span>
+        <span class="tag-chip">#stabilizers</span>
+      </div>
+    </section>
+    <section class="topic-hub-item">
+      <div class="topic-hub-head">
+        <h2><a href="/topics/quantum-computation/">Quantum Computation</a></h2>
+        <span class="topic-count">1 note</span>
+      </div>
+      <p class="topic-hub-desc">Circuits, algorithms, Hamiltonian simulation, and quantum complexity.</p>
+      <div class="tag-row">
+        <span class="tag-chip">#circuits</span>
+        <span class="tag-chip">#complexity</span>
+        <span class="tag-chip">#reversibility</span>
+      </div>
+    </section>
+    <section class="topic-hub-item">
+      <div class="topic-hub-head">
+        <h2><a href="/topics/computer-science/">Computer Science</a></h2>
+        <span class="topic-count">0 notes</span>
+      </div>
+      <p class="topic-hub-desc">Algorithms, complexity theory, logic, and systems.</p>
+    </section>
+  </div>
+</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-copy">&copy; 2026 qsyndrome</span>
+    </div>
+  </footer>
+</body>
+</html>

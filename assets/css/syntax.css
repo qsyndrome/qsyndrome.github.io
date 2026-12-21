@@ -1,0 +1,89 @@
+:root {
+  --syn-comment: #6a737d;
+  --syn-keyword: #a626a4;
+  --syn-name: #1c1d1f;
+  --syn-func: #4078f2;
+  --syn-string: #50a14f;
+  --syn-number: #986801;
+  --syn-type: #c18401;
+  --syn-operator: #0184bc;
+  --syn-error: #e45649;
+}
+
+[data-theme="dark"] {
+  --syn-comment: #7f8794;
+  --syn-keyword: #c678dd;
+  --syn-name: #e6e4de;
+  --syn-func: #61afef;
+  --syn-string: #98c379;
+  --syn-number: #d19a66;
+  --syn-type: #e5c07b;
+  --syn-operator: #56b6c2;
+  --syn-error: #e06c75;
+}
+
+.highlight {
+  background: transparent;
+  color: var(--syn-name);
+}
+
+.highlight .c,
+.highlight .c1,
+.highlight .cm,
+.highlight .ch,
+.highlight .cs {
+  color: var(--syn-comment);
+  font-style: italic;
+}
+
+.highlight .k,
+.highlight .kc,
+.highlight .kd,
+.highlight .kn,
+.highlight .kp,
+.highlight .kr,
+.highlight .kt {
+  color: var(--syn-keyword);
+}
+
+.highlight .nf,
+.highlight .fm,
+.highlight .nb {
+  color: var(--syn-func);
+}
+
+.highlight .nc,
+.highlight .nn {
+  color: var(--syn-type);
+}
+
+.highlight .s,
+.highlight .s1,
+.highlight .s2,
+.highlight .sa,
+.highlight .sb,
+.highlight .sc,
+.highlight .sd,
+.highlight .se,
+.highlight .sh,
+.highlight .si,
+.highlight .sr {
+  color: var(--syn-string);
+}
+
+.highlight .m,
+.highlight .mi,
+.highlight .mf,
+.highlight .mh,
+.highlight .mo {
+  color: var(--syn-number);
+}
+
+.highlight .o,
+.highlight .ow {
+  color: var(--syn-operator);
+}
+
+.highlight .err {
+  color: var(--syn-error);
+}

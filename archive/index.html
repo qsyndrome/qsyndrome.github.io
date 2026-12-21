@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Archive — qsyndrome</title>
+  <meta name="description" content="All notes ordered chronologically.">
+  <link rel="alternate" type="application/rss+xml" title="qsyndrome RSS" href="/feed.xml">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/syntax.css">
+  <script defer src="/assets/js/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-brand" href="/">qsyndrome</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/topics/" class="nav-link">Topics</a>
+        <a href="/series/" class="nav-link">Series</a>
+        <a href="/archive/" class="nav-link is-active">Archive</a>
+        <a href="/about/" class="nav-link">About</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <span class="theme-icon-light" aria-hidden="true">&#9788;</span>
+          <span class="theme-icon-dark" aria-hidden="true">&#9790;</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+<div class="container page-narrow">
+  <header class="page-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span aria-hidden="true">/</span> <span>Archive</span>
+    </nav>
+    <h1>Archive</h1>
+    <p class="lead">2 notes ordered chronologically.</p>
+  </header>
+
+  <div class="tag-filter-bar" role="group" aria-label="Filter archive by tag">
+    <button class="tag-pill is-active" type="button" data-tag-filter="all">All (2)</button>
+    <button class="tag-pill" type="button" data-tag-filter="circuits">#circuits</button>
+    <button class="tag-pill" type="button" data-tag-filter="complexity">#complexity</button>
+    <button class="tag-pill" type="button" data-tag-filter="pauli-group">#pauli-group</button>
+    <button class="tag-pill" type="button" data-tag-filter="qec">#qec</button>
+    <button class="tag-pill" type="button" data-tag-filter="reversibility">#reversibility</button>
+    <button class="tag-pill" type="button" data-tag-filter="stabilizers">#stabilizers</button>
+  </div>
+
+  <div data-filterable-list>
+    <section class="archive-year" data-year-group>
+      <h2>2026</h2>
+      <ul class="post-list">
+        <li class="post-row" data-tags="qec,stabilizers,pauli-group">
+          <time class="post-row-date" datetime="2026-12-20">2026-12-20</time>
+          <div class="post-row-main">
+            <a class="post-row-title" href="/posts/stabilizer-syndromes/">Measuring Pauli Syndromes Without Collapsing the Codeword</a>
+            <span class="post-row-topic">Quantum Information</span>
+          </div>
+        </li>
+        <li class="post-row" data-tags="circuits,reversibility,complexity">
+          <time class="post-row-date" datetime="2026-12-18">2026-12-18</time>
+          <div class="post-row-main">
+            <a class="post-row-title" href="/posts/reversible-computation-toffoli/">Uncomputing Ancillas in Reversible Circuits</a>
+            <span class="post-row-topic">Quantum Computation</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+  </div>
+  <p class="empty-state is-hidden" data-filter-empty>No notes match the selected tag.</p>
+</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-copy">&copy; 2026 qsyndrome</span>
+    </div>
+  </footer>
+</body>
+</html>

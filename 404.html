@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Not Found — qsyndrome</title>
+  <meta name="description" content="Page not found.">
+  <link rel="alternate" type="application/rss+xml" title="qsyndrome RSS" href="/feed.xml">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/syntax.css">
+  <script defer src="/assets/js/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-brand" href="/">qsyndrome</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/topics/" class="nav-link">Topics</a>
+        <a href="/series/" class="nav-link">Series</a>
+        <a href="/archive/" class="nav-link">Archive</a>
+        <a href="/about/" class="nav-link">About</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <span class="theme-icon-light" aria-hidden="true">&#9788;</span>
+          <span class="theme-icon-dark" aria-hidden="true">&#9790;</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+<div class="container page-narrow">
+  <header class="page-header">
+    <h1>404 &mdash; Page Not Found</h1>
+    <p class="lead">The requested note or page does not exist at this path.</p>
+  </header>
+  <p><a href="/">Return home</a> or browse <a href="/topics/">topics</a> and the <a href="/archive/">archive</a>.</p>
+</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-copy">&copy; 2026 qsyndrome</span>
+    </div>
+  </footer>
+</body>
+</html>

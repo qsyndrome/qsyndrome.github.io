@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stabilizer Formalism Notes — qsyndrome</title>
+  <meta name="description" content="Compact notes on Pauli groups, syndromes, and quantum error-correcting codes.">
+  <link rel="alternate" type="application/rss+xml" title="qsyndrome RSS" href="/feed.xml">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/syntax.css">
+  <script defer src="/assets/js/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-brand" href="/">qsyndrome</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/topics/" class="nav-link">Topics</a>
+        <a href="/series/" class="nav-link is-active">Series</a>
+        <a href="/archive/" class="nav-link">Archive</a>
+        <a href="/about/" class="nav-link">About</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <span class="theme-icon-light" aria-hidden="true">&#9788;</span>
+          <span class="theme-icon-dark" aria-hidden="true">&#9790;</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+<div class="container page-narrow">
+  <header class="page-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/series/">Series</a>
+      <span aria-hidden="true">/</span>
+      <span>Stabilizer Formalism Notes</span>
+    </nav>
+    <h1>Stabilizer Formalism Notes</h1>
+    <p class="lead">Compact notes on Pauli groups, syndromes, and quantum error-correcting codes.</p>
+  </header>
+
+  <ol class="series-post-list">
+    <li class="post-row">
+      <span class="series-index">Part 1</span>
+      <div class="post-row-main">
+        <a class="post-row-title" href="/posts/stabilizer-syndromes/">Measuring Pauli Syndromes Without Collapsing the Codeword</a>
+        <span class="post-row-meta">2026-12-20 &middot; 2 min</span>
+        <p class="post-row-summary">Why commuting Pauli checks reveal single-qubit bit flips while leaving arbitrary logical superpositions untouched.</p>
+      </div>
+    </li>
+  </ol>
+</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-copy">&copy; 2026 qsyndrome</span>
+    </div>
+  </footer>
+</body>
+</html>

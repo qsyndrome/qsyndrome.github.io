@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Series — qsyndrome</title>
   <meta name="description" content="Multi-part short note sequences.">
-  <link rel="alternate" type="application/rss+xml" title="qsyndrome RSS" href="/feed.xml">
   <script>
     (function () {
       try {
@@ -22,24 +21,12 @@
   <link rel="stylesheet" href="/assets/css/layout.css">
   <link rel="stylesheet" href="/assets/css/components.css">
   <link rel="stylesheet" href="/assets/css/syntax.css">
+  <script src="/assets/js/site-data.js"></script>
+  <script src="/assets/js/components.js"></script>
   <script defer src="/assets/js/main.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="site-brand" href="/">qsyndrome</a>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="/topics/" class="nav-link">Topics</a>
-        <a href="/series/" class="nav-link is-active">Series</a>
-        <a href="/archive/" class="nav-link">Archive</a>
-        <a href="/about/" class="nav-link">About</a>
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
-          <span class="theme-icon-light" aria-hidden="true">&#9788;</span>
-          <span class="theme-icon-dark" aria-hidden="true">&#9790;</span>
-        </button>
-      </nav>
-    </div>
-  </header>
+  <site-header></site-header>
 
   <main class="site-main">
 <div class="container page-narrow">
@@ -51,22 +38,10 @@
     <p class="lead">Short, focused notes grouped into ordered sequences.</p>
   </header>
 
-  <div class="topic-hub-list">
-    <section class="topic-hub-item">
-      <div class="topic-hub-head">
-        <h2><a href="/series/stabilizer-notes/">Stabilizer Formalism Notes</a></h2>
-        <span class="topic-count">1 part</span>
-      </div>
-      <p class="topic-hub-desc">Compact notes on Pauli groups, syndromes, and quantum error-correcting codes.</p>
-    </section>
-  </div>
+  <series-list></series-list>
 </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span class="footer-copy">&copy; 2026 qsyndrome</span>
-    </div>
-  </footer>
+  <site-footer></site-footer>
 </body>
 </html>

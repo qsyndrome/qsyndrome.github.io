@@ -5,6 +5,21 @@
   padding: 0 var(--gutter);
 }
 
+site-header,
+site-footer,
+post-list,
+series-list,
+series-posts,
+post-breadcrumb,
+post-series-box,
+post-nav {
+  display: block;
+}
+
+post-series-box[hidden] {
+  display: none;
+}
+
 .site-header {
   border-bottom: 1px solid var(--border);
   font-family: var(--font-sans);
@@ -30,23 +45,47 @@
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
 }
 
+.nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 2px);
+}
+
 .nav-link {
-  font-size: 0.92rem;
+  font-size: 0.88rem;
+  line-height: 1.3;
+  padding: 0.24rem 0.65rem;
+  border-radius: var(--radius);
   color: var(--text-muted);
   text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.nav-link:hover,
-.nav-link.is-active {
+.nav-link:hover {
   color: var(--text);
+  background: var(--accent-soft);
 }
 
 .nav-link.is-active {
+  color: var(--accent);
+  background: var(--bg);
   font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.nav-divider {
+  width: 1px;
+  height: 1rem;
+  background: var(--border);
+  margin: 0 0.15rem;
 }
 
 .site-main {
@@ -125,12 +164,6 @@
   text-decoration: none;
 }
 
-.topic-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 1rem;
-}
-
 /* Post shell with optional desktop sticky TOC */
 .post-shell {
   width: 100%;
@@ -182,5 +215,35 @@
   .footer-inner {
     flex-wrap: wrap;
     gap: 0.65rem 1rem;
+  }
+}
+
+/* Background Jupiter orbits */
+.bg-orbits {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-orbits svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+site-header,
+.site-main,
+site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+@media print {
+  .bg-orbits {
+    display: none;
   }
 }

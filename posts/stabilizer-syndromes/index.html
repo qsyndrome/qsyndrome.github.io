@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Measuring Pauli Syndromes Without Collapsing the Codeword — qsyndrome</title>
   <meta name="description" content="Why commuting Pauli checks reveal single-qubit bit flips while leaving arbitrary logical superpositions untouched.">
-  <link rel="alternate" type="application/rss+xml" title="qsyndrome RSS" href="/feed.xml">
   <script>
     (function () {
       try {
@@ -26,56 +25,26 @@
   <script defer src="/assets/vendor/katex/katex.min.js"></script>
   <script defer src="/assets/vendor/katex/contrib/auto-render.min.js"></script>
   <script defer src="/assets/js/math.js"></script>
+  <script src="/assets/js/site-data.js"></script>
+  <script src="/assets/js/components.js"></script>
   <script defer src="/assets/js/main.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="site-brand" href="/">qsyndrome</a>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="/topics/" class="nav-link is-active">Topics</a>
-        <a href="/series/" class="nav-link">Series</a>
-        <a href="/archive/" class="nav-link">Archive</a>
-        <a href="/about/" class="nav-link">About</a>
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
-          <span class="theme-icon-light" aria-hidden="true">&#9788;</span>
-          <span class="theme-icon-dark" aria-hidden="true">&#9790;</span>
-        </button>
-      </nav>
-    </div>
-  </header>
+  <site-header></site-header>
 
   <main class="site-main">
 <div class="container post-shell has-toc">
   <article class="post-article">
     <header class="post-header">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a>
-        <span aria-hidden="true">/</span>
-        <a href="/topics/quantum-information/">Quantum Information</a>
-      </nav>
+      <post-breadcrumb slug="stabilizer-syndromes"></post-breadcrumb>
       <h1 class="post-title">Measuring Pauli Syndromes Without Collapsing the Codeword</h1>
       <p class="post-subtitle">Why commuting Pauli checks reveal single-qubit bit flips while leaving arbitrary logical superpositions untouched.</p>
       <div class="post-meta">
         <time datetime="2026-12-20">2026-12-20</time>
-        <span aria-hidden="true">&middot;</span>
-        <span>2 min read</span>
-        <span aria-hidden="true">&middot;</span>
-        <a href="/topics/quantum-information/">Quantum Information</a>
-      </div>
-      <div class="tag-row">
-        <span class="tag-chip">#qec</span>
-        <span class="tag-chip">#stabilizers</span>
-        <span class="tag-chip">#pauli-group</span>
       </div>
     </header>
 
-    <aside class="series-box" aria-label="Series navigation">
-      <div class="series-box-head">
-        Series: <a href="/series/stabilizer-notes/">Stabilizer Formalism Notes</a>
-        <span class="series-box-count">(1 part)</span>
-      </div>
-    </aside>
+    <post-series-box slug="stabilizer-syndromes"></post-series-box>
 
     <details class="toc-mobile">
       <summary>Contents</summary>
@@ -197,14 +166,7 @@ Hence measuring <span class="math math-inline">\(g_k\)</span> yields outcome <sp
 
     </div>
 
-    <nav class="post-nav" aria-label="Post navigation">
-      <div class="post-nav-slot">
-        <span class="post-nav-label">Older</span>
-        <a href="/posts/reversible-computation-toffoli/">&larr; Uncomputing Ancillas in Reversible Circuits</a>
-      </div>
-      <div class="post-nav-slot post-nav-right">
-      </div>
-    </nav>
+    <post-nav slug="stabilizer-syndromes"></post-nav>
   </article>
 
   <aside class="toc-sidebar" aria-label="Table of contents">
@@ -226,10 +188,6 @@ Hence measuring <span class="math math-inline">\(g_k\)</span> yields outcome <sp
 </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span class="footer-copy">&copy; 2026 qsyndrome</span>
-    </div>
-  </footer>
+  <site-footer></site-footer>
 </body>
 </html>

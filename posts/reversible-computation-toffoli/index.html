@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Uncomputing Ancillas in Reversible Circuits — qsyndrome</title>
   <meta name="description" content="How Toffoli-based reversible circuits simulate classical logic cleanly and why uncomputation is mandatory before interference.">
-  <link rel="alternate" type="application/rss+xml" title="qsyndrome RSS" href="/feed.xml">
   <script>
     (function () {
       try {
@@ -26,49 +25,26 @@
   <script defer src="/assets/vendor/katex/katex.min.js"></script>
   <script defer src="/assets/vendor/katex/contrib/auto-render.min.js"></script>
   <script defer src="/assets/js/math.js"></script>
+  <script src="/assets/js/site-data.js"></script>
+  <script src="/assets/js/components.js"></script>
   <script defer src="/assets/js/main.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="site-brand" href="/">qsyndrome</a>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="/topics/" class="nav-link is-active">Topics</a>
-        <a href="/series/" class="nav-link">Series</a>
-        <a href="/archive/" class="nav-link">Archive</a>
-        <a href="/about/" class="nav-link">About</a>
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
-          <span class="theme-icon-light" aria-hidden="true">&#9788;</span>
-          <span class="theme-icon-dark" aria-hidden="true">&#9790;</span>
-        </button>
-      </nav>
-    </div>
-  </header>
+  <site-header></site-header>
 
   <main class="site-main">
 <div class="container post-shell has-toc">
   <article class="post-article">
     <header class="post-header">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a>
-        <span aria-hidden="true">/</span>
-        <a href="/topics/quantum-computation/">Quantum Computation</a>
-      </nav>
+      <post-breadcrumb slug="reversible-computation-toffoli"></post-breadcrumb>
       <h1 class="post-title">Uncomputing Ancillas in Reversible Circuits</h1>
       <p class="post-subtitle">How Toffoli-based reversible circuits simulate classical logic cleanly and why uncomputation is mandatory before interference.</p>
       <div class="post-meta">
         <time datetime="2026-12-18">2026-12-18</time>
-        <span aria-hidden="true">&middot;</span>
-        <span>2 min read</span>
-        <span aria-hidden="true">&middot;</span>
-        <a href="/topics/quantum-computation/">Quantum Computation</a>
-      </div>
-      <div class="tag-row">
-        <span class="tag-chip">#circuits</span>
-        <span class="tag-chip">#reversibility</span>
-        <span class="tag-chip">#complexity</span>
       </div>
     </header>
+
+    <post-series-box slug="reversible-computation-toffoli"></post-series-box>
 
 
     <details class="toc-mobile">
@@ -169,14 +145,7 @@ All ancillas return cleanly to <span class="math math-inline">\(\ket{0}\)</span>
 
     </div>
 
-    <nav class="post-nav" aria-label="Post navigation">
-      <div class="post-nav-slot">
-      </div>
-      <div class="post-nav-slot post-nav-right">
-        <span class="post-nav-label">Newer</span>
-        <a href="/posts/stabilizer-syndromes/">Measuring Pauli Syndromes Without Collapsing the Codeword &rarr;</a>
-      </div>
-    </nav>
+    <post-nav slug="reversible-computation-toffoli"></post-nav>
   </article>
 
   <aside class="toc-sidebar" aria-label="Table of contents">
@@ -198,10 +167,6 @@ All ancillas return cleanly to <span class="math math-inline">\(\ket{0}\)</span>
 </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span class="footer-copy">&copy; 2026 qsyndrome</span>
-    </div>
-  </footer>
+  <site-footer></site-footer>
 </body>
 </html>

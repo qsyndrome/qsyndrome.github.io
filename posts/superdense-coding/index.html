@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Superdense Coding: Sending Two Match Results in One Qubit — qsyndrome</title>
+  <meta name="description" content="How a pre-shared Bell pair lets Alice encode the outcomes of two India vs. Sri Lanka matches into a single qubit sent to Bob.">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/syntax.css">
+  <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
+  <script defer src="/assets/vendor/katex/katex.min.js"></script>
+  <script defer src="/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="/assets/js/math.js"></script>
+  <script src="/assets/js/site-data.js"></script>
+  <script src="/assets/js/components.js"></script>
+  <script defer src="/assets/js/main.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+
+  <main class="site-main">
+<div class="container post-shell has-toc">
+  <article class="post-article">
+    <header class="post-header">
+      <post-breadcrumb slug="superdense-coding"></post-breadcrumb>
+      <h1 class="post-title">Superdense Coding: Sending Two Match Results in One Qubit</h1>
+      <p class="post-subtitle">How a pre-shared Bell pair lets Alice encode the outcomes of two India vs. Sri Lanka matches into a single qubit sent to Bob.</p>
+      <div class="post-meta">
+        <time datetime="2026-12-22">2026-12-22</time>
+      </div>
+    </header>
+
+    <post-series-box slug="superdense-coding"></post-series-box>
+
+    <details class="toc-mobile">
+      <summary>Contents</summary>
+      <nav aria-label="Table of contents">
+        <ul class="toc-list">
+          <li class="toc-item toc-level-2">
+            <a href="#the-two-match-problem">The Two-Match Problem</a>
+          </li>
+          <li class="toc-item toc-level-2">
+            <a href="#local-encoding-with-a-bell-pair">Local Encoding with a Bell Pair</a>
+          </li>
+          <li class="toc-item toc-level-2">
+            <a href="#decoding-and-worked-example">Decoding and a Worked Example</a>
+          </li>
+          <li class="toc-item toc-level-2">
+            <a href="#verifying-the-protocol-in-python">Verifying the Protocol in Python</a>
+          </li>
+        </ul>
+      </nav>
+    </details>
+
+    <div class="prose">
+      <p>Suppose India and Sri Lanka play a two-match series in which every match produces a decisive winner (no draws). Alice watches both matches and wants to send both outcomes to Bob, who has no internet access and only a single-qubit quantum channel from Alice.</p>
+
+<h2 id="the-two-match-problem">The Two-Match Problem <a class="heading-anchor" href="#the-two-match-problem" aria-label="Link to The Two-Match Problem">#</a></h2>
+<p>Encode each match winner as a single bit: \(0\) if India wins (<code>IND</code>) and \(1\) if Sri Lanka wins (<code>SL</code>). Communicating both match results requires sending a two-bit message \(m_1 m_2 \in \{00, 01, 10, 11\}\), where \(m_1\) records Match 1 and \(m_2\) records Match 2.</p>
+<p>Without pre-shared entanglement, Holevo's bound restricts a single transmitted qubit to carrying at most \(1\) classical bit reliably — Alice could tell Bob who won Match 1, or who won Match 2, but never both. With a pre-shared entangled pair, however, Bennett and Wiesner's <strong>superdense coding</strong> protocol doubles that capacity.<sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup></p>
+
+<h2 id="local-encoding-with-a-bell-pair">Local Encoding with a Bell Pair <a class="heading-anchor" href="#local-encoding-with-a-bell-pair" aria-label="Link to Local Encoding with a Bell Pair">#</a></h2>
+<aside class="callout callout-definition"><div class="callout-title"><span class="callout-label">Definition</span> <span class="callout-name">(Bell Basis)</span></div><div class="callout-body">
+<p>The four maximally entangled <strong>Bell states</strong> form an orthonormal basis of \(\C^2 \tensor \C^2\):
+<div class="math math-display">\[\begin{aligned}
+\ket{\Phi^+} &= \frac{1}{\sqrt{2}}(\ket{00} + \ket{11}), &
+\ket{\Phi^-} &= \frac{1}{\sqrt{2}}(\ket{00} - \ket{11}), \\
+\ket{\Psi^+} &= \frac{1}{\sqrt{2}}(\ket{01} + \ket{10}), &
+\ket{\Psi^-} &= \frac{1}{\sqrt{2}}(\ket{01} - \ket{10}).
+\end{aligned}\]</div></p>
+</div></aside>
+<p>Before the series begins, Alice and Bob prepare the entangled pair \(\ket{\Phi^+}_{AB} = \frac{1}{\sqrt{2}}(\ket{00} + \ket{11})\); Alice takes qubit \(A\) and Bob takes qubit \(B\).</p>
+<p>Once both matches finish, Alice learns \(m_1 m_2\) and applies the single-qubit unitary
+<div class="math math-display">\[U_{m_1 m_2} = Z^{m_1} X^{m_2}\]</div>
+locally to her qubit \(A\) alone (applying \(X\) if \(m_2 = 1\), followed by \(Z\) if \(m_1 = 1\)), then sends qubit \(A\) to Bob. Each of the four series outcomes steers the joint two-qubit state into a distinct Bell state:<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup></p>
+
+<table>
+<thead>
+<tr>
+<th>Match Results (1, 2)</th>
+<th>Bits \(m_1 m_2\)</th>
+<th>Alice's Gate on \(A\)</th>
+<th>Joint State \((U_{m_1 m_2} \tensor I)\ket{\Phi^+}\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IND, IND</code></td>
+<td><code>00</code></td>
+<td>\(I\)</td>
+<td>\(\ket{\Phi^+} = \frac{1}{\sqrt{2}}(\ket{00} + \ket{11})\)</td>
+</tr>
+<tr>
+<td><code>IND, SL</code></td>
+<td><code>01</code></td>
+<td>\(X\)</td>
+<td>\(\ket{\Psi^+} = \frac{1}{\sqrt{2}}(\ket{10} + \ket{01})\)</td>
+</tr>
+<tr>
+<td><code>SL, IND</code></td>
+<td><code>10</code></td>
+<td>\(Z\)</td>
+<td>\(\ket{\Phi^-} = \frac{1}{\sqrt{2}}(\ket{00} - \ket{11})\)</td>
+</tr>
+<tr>
+<td><code>SL, SL</code></td>
+<td><code>11</code></td>
+<td>\(ZX = iY\)</td>
+<td>\(-\ket{\Psi^-} = \frac{1}{\sqrt{2}}(\ket{01} - \ket{10})\)</td>
+</tr>
+</tbody>
+</table>
+
+<h2 id="decoding-and-worked-example">Decoding and a Worked Example <a class="heading-anchor" href="#decoding-and-worked-example" aria-label="Link to Decoding and a Worked Example">#</a></h2>
+<p>When Bob receives qubit \(A\), he holds both halves of an unknown Bell state. To map the four orthogonal Bell states onto the four computational basis states \(\ket{m_1 m_2}\), Bob applies \(\text{CNOT}_{A \to B}\) followed by \(H \tensor I\), then measures both qubits in the \(Z\)-basis.</p>
+
+<figure class="diagram">
+  <svg viewBox="0 0 600 164" width="600" height="164" role="img" aria-label="Superdense coding circuit">
+    <g stroke="currentColor" stroke-width="1.6" fill="none">
+      <!-- Bell pair bracket -->
+      <path d="M 46 58 L 40 58 L 40 122 L 46 122"/>
+      <!-- Qubit wires -->
+      <line x1="68" y1="58" x2="455" y2="58"/>
+      <line x1="68" y1="122" x2="455" y2="122"/>
+      <!-- Channel boundary -->
+      <line x1="265" y1="24" x2="265" y2="148" stroke-dasharray="4 4"/>
+      <!-- Alice gates on wire A -->
+      <rect x="108" y="40" width="52" height="36" rx="4" fill="var(--bg-elevated)"/>
+      <rect x="182" y="40" width="52" height="36" rx="4" fill="var(--bg-elevated)"/>
+      <!-- Bob CNOT A -> B -->
+      <line x1="325" y1="58" x2="325" y2="131"/>
+      <circle cx="325" cy="122" r="9"/>
+      <line x1="316" y1="122" x2="334" y2="122"/>
+      <!-- Bob Hadamard on A -->
+      <rect x="382" y="40" width="36" height="36" rx="4" fill="var(--bg-elevated)"/>
+      <!-- Measurement boxes -->
+      <rect x="455" y="45" width="32" height="26" rx="3" fill="var(--bg-elevated)"/>
+      <path d="M 462 64 A 9 9 0 0 1 480 64"/>
+      <line x1="471" y1="64" x2="479" y2="51"/>
+      <rect x="455" y="109" width="32" height="26" rx="3" fill="var(--bg-elevated)"/>
+      <path d="M 462 128 A 9 9 0 0 1 480 128"/>
+      <line x1="471" y1="128" x2="479" y2="115"/>
+    </g>
+    <!-- Control dot -->
+    <g fill="currentColor">
+      <circle cx="325" cy="58" r="4"/>
+    </g>
+    <!-- Labels -->
+    <g fill="currentColor" font-family="ui-monospace, monospace" font-size="13">
+      <text x="8" y="94">|&#934;+&gt;</text>
+      <text x="52" y="62">A</text>
+      <text x="52" y="126">B</text>
+      <text x="134" y="63" text-anchor="middle">X^m2</text>
+      <text x="208" y="63" text-anchor="middle">Z^m1</text>
+      <text x="265" y="16" text-anchor="middle" font-size="11">1 qubit sent (A)</text>
+      <text x="400" y="63" text-anchor="middle">H</text>
+      <text x="498" y="62">m1 (Match 1)</text>
+      <text x="498" y="126">m2 (Match 2)</text>
+    </g>
+  </svg>
+  <figcaption>Superdense coding circuit: Alice encodes \((m_1, m_2)\) on qubit \(A\) before sending it to Bob, who runs \(\text{CNOT}_{A \to B}\) and \(H \tensor I\) to recover both match bits.</figcaption>
+</figure>
+
+<p>Suppose Sri Lanka wins Match 1 and India wins Match 2, so Alice wants to send <code>(SL, IND)</code>, corresponding to \(m_1 m_2 = 10\). Tracing the joint state through the circuit:</p>
+<div class="math math-display">
+\[\begin{aligned}
+\ket{\Phi^+}
+&= \frac{1}{\sqrt{2}}(\ket{00} + \ket{11}) \\
+&\xrightarrow{Z \tensor I} \frac{1}{\sqrt{2}}(\ket{00} - \ket{11}) = \ket{\Phi^-} \\
+&\xrightarrow{\text{CNOT}_{A \to B}} \frac{1}{\sqrt{2}}(\ket{00} - \ket{10}) = \ket{-} \tensor \ket{0} \\
+&\xrightarrow{H \tensor I} \ket{1} \tensor \ket{0} = \ket{10}.
+\end{aligned}\]
+</div>
+<p>Bob measures both qubits in the computational basis and reads \(10\) with certainty — Sri Lanka won Match 1, and India won Match 2.</p>
+
+<aside class="callout callout-theorem"><div class="callout-title"><span class="callout-label">Theorem</span> <span class="callout-name">(Deterministic Bell Decoding)</span></div><div class="callout-body">
+<p>For every pair of classical bits \((m_1, m_2) \in \{0, 1\}^2\),
+<div class="math math-display">\[(H \tensor I)\,\text{CNOT}_{A \to B}\,(Z^{m_1} X^{m_2} \tensor I)\ket{\Phi^+} = \ket{m_1 m_2}.\]</div></p>
+</div></aside>
+<aside class="callout callout-proof"><div class="callout-title"><span class="callout-label">Proof</span></div><div class="callout-body">
+<p>Write \(\ket{\Phi^+} = \frac{1}{\sqrt{2}}\sum_{x \in \{0,1\}} \ket{x}\ket{x}\). Applying \(X^{m_2}\) and then \(Z^{m_1}\) to qubit \(A\) maps \(\ket{x} \mapsto (-1)^{m_1 (x \oplus m_2)}\ket{x \oplus m_2}\), yielding
+<div class="math math-display">\[\frac{1}{\sqrt{2}} \sum_{x \in \{0,1\}} (-1)^{m_1 (x \oplus m_2)} \ket{x \oplus m_2} \ket{x}.\]</div>
+Substituting \(y = x \oplus m_2\) (so \(x = y \oplus m_2\)) and applying \(\text{CNOT}_{A \to B}\) maps \(\ket{y}\ket{y \oplus m_2} \mapsto \ket{y}\ket{m_2}\), giving
+<div class="math math-display">\[\left(\frac{1}{\sqrt{2}} \sum_{y \in \{0,1\}} (-1)^{m_1 y} \ket{y}\right) \tensor \ket{m_2}.\]</div>
+Finally, applying \(H\) to the first qubit transforms \(\frac{1}{\sqrt{2}}\sum_y (-1)^{m_1 y}\ket{y}\) into \(\ket{m_1}\), leaving \(\ket{m_1}\ket{m_2} = \ket{m_1 m_2}\).</p>
+</div></aside>
+
+<aside class="callout callout-remark"><div class="callout-title"><span class="callout-label">Remark</span> <span class="callout-name">(Why No-Signaling and Holevo's Bound Still Hold)</span></div><div class="callout-body">
+<p>Before Bob receives qubit \(A\), tracing out Alice's half from any of the four Bell states gives \(\rho_B = \Tr_A(\ketbra{\psi}{\psi}) = I/2\). Bob sees a uniformly random bit regardless of who won either match, so no faster-than-light signaling occurs. Moreover, Holevo's bound is respected over the full protocol because two qubits were exchanged in total: one beforehand to establish \(\ket{\Phi^+}\), and one after the matches.</p>
+</div></aside>
+
+<h2 id="verifying-the-protocol-in-python">Verifying the Protocol in Python <a class="heading-anchor" href="#verifying-the-protocol-in-python" aria-label="Link to Verifying the Protocol in Python">#</a></h2>
+<p>We can check all four India vs. Sri Lanka match outcomes directly on the four-component statevector \(\left[\alpha_{00}, \alpha_{01}, \alpha_{10}, \alpha_{11}\right]\):</p>
+<pre><code class="language-python"><div class="code-block" data-lang="python"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">math</span> <span class="kn">import</span> <span class="n">sqrt</span>
+
+<span class="n">S</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">PHI_PLUS</span> <span class="o">=</span> <span class="p">[</span><span class="n">S</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">S</span><span class="p">]</span>  <span class="c1"># (|00&gt; + |11&gt;) / sqrt(2)</span>
+
+<span class="k">def</span> <span class="nf">apply_alice</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">m1</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">m2</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">state</span>
+    <span class="k">if</span> <span class="n">m2</span><span class="p">:</span>  <span class="c1"># X on Alice&#39;s qubit: swap |0*&gt; &lt;-&gt; |1*&gt;</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span>
+    <span class="k">if</span> <span class="n">m1</span><span class="p">:</span>  <span class="c1"># Z on Alice&#39;s qubit: negate |1*&gt;</span>
+        <span class="n">c</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="o">-</span><span class="n">c</span><span class="p">,</span> <span class="o">-</span><span class="n">d</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">]</span>
+
+<span class="k">def</span> <span class="nf">bob_decode</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">state</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">c</span>  <span class="c1"># CNOT (Alice -&gt; Bob)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[(</span><span class="n">a</span> <span class="o">+</span> <span class="n">c</span><span class="p">)</span> <span class="o">*</span> <span class="n">S</span><span class="p">,</span> <span class="p">(</span><span class="n">b</span> <span class="o">+</span> <span class="n">d</span><span class="p">)</span> <span class="o">*</span> <span class="n">S</span><span class="p">,</span> <span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span> <span class="o">*</span> <span class="n">S</span><span class="p">,</span> <span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">d</span><span class="p">)</span> <span class="o">*</span> <span class="n">S</span><span class="p">]</span>  <span class="c1"># H on Alice</span>
+    <span class="n">idx</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">i</span><span class="p">:</span> <span class="nb">abs</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span>
+    <span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span> <span class="o">-</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-12</span>
+    <span class="k">return</span> <span class="n">idx</span> <span class="o">&gt;&gt;</span> <span class="mi">1</span><span class="p">,</span> <span class="n">idx</span> <span class="o">&amp;</span> <span class="mi">1</span>
+
+<span class="n">TEAM</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;IND&quot;</span><span class="p">,</span> <span class="s2">&quot;SL&quot;</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">m1</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">m2</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">decoded</span> <span class="o">=</span> <span class="n">bob_decode</span><span class="p">(</span><span class="n">apply_alice</span><span class="p">(</span><span class="n">PHI_PLUS</span><span class="p">,</span> <span class="n">m1</span><span class="p">,</span> <span class="n">m2</span><span class="p">))</span>
+        <span class="k">assert</span> <span class="n">decoded</span> <span class="o">==</span> <span class="p">(</span><span class="n">m1</span><span class="p">,</span> <span class="n">m2</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;(</span><span class="si">{</span><span class="n">TEAM</span><span class="p">[</span><span class="n">m1</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">TEAM</span><span class="p">[</span><span class="n">m2</span><span class="p">]</span><span class="si">}</span><span class="s2">) -&gt; bits </span><span class="si">{</span><span class="n">m1</span><span class="si">}{</span><span class="n">m2</span><span class="si">}</span><span class="s2"> -&gt; Bob reads </span><span class="si">{</span><span class="n">decoded</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div></div></code></pre>
+
+<hr class="footnotes-sep" />
+<section class="footnotes">
+<ol class="footnotes-list">
+<li id="fn1" class="footnote-item"><p>Charles H. Bennett and Stephen J. Wiesner, <em>Communication via One- and Two-Particle Operators on Einstein–Podolsky–Rosen States</em>, Physical Review Letters 69, 2881, 1992. <a href="#fnref1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn2" class="footnote-item"><p>Since \(ZX = iY\) and \(XZ = -iY\) differ only by global phases, applying \(iY\) or \(Y\) produces the exact same measurement distribution for Bob. <a href="#fnref2" class="footnote-backref">↩︎</a></p>
+</li>
+</ol>
+</section>
+
+    </div>
+
+    <post-nav slug="superdense-coding"></post-nav>
+  </article>
+
+  <aside class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sticky">
+      <div class="toc-title">On this page</div>
+      <ul class="toc-list">
+        <li class="toc-item toc-level-2">
+          <a href="#the-two-match-problem">The Two-Match Problem</a>
+        </li>
+        <li class="toc-item toc-level-2">
+          <a href="#local-encoding-with-a-bell-pair">Local Encoding with a Bell Pair</a>
+        </li>
+        <li class="toc-item toc-level-2">
+          <a href="#decoding-and-worked-example">Decoding and a Worked Example</a>
+        </li>
+        <li class="toc-item toc-level-2">
+          <a href="#verifying-the-protocol-in-python">Verifying the Protocol in Python</a>
+        </li>
+      </ul>
+    </div>
+  </aside>
+</div>
+  </main>
+
+  <site-footer></site-footer>
+</body>
+</html>

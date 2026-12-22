@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quantum Teleportation Using a Maximally Entangled State — qsyndrome</title>
+  <meta name="description" content="How Alice transfers an unknown qubit state to Bob using a shared Bell pair, a Bell-basis measurement, and two classical bits.">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/syntax.css">
+  <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
+  <script defer src="/assets/vendor/katex/katex.min.js"></script>
+  <script defer src="/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="/assets/js/math.js"></script>
+  <script src="/assets/js/site-data.js"></script>
+  <script src="/assets/js/components.js"></script>
+  <script defer src="/assets/js/main.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+
+  <main class="site-main">
+<div class="container post-shell has-toc">
+  <article class="post-article">
+    <header class="post-header">
+      <post-breadcrumb slug="quantum-teleportation"></post-breadcrumb>
+      <h1 class="post-title">Quantum Teleportation Using a Maximally Entangled State</h1>
+      <p class="post-subtitle">How Alice transfers an unknown qubit state to Bob using a shared Bell pair, a Bell-basis measurement, and two classical bits.</p>
+      <div class="post-meta">
+        <time datetime="2026-12-22">2026-12-22</time>
+      </div>
+    </header>
+
+    <post-series-box slug="quantum-teleportation"></post-series-box>
+
+    <details class="toc-mobile">
+      <summary>Contents</summary>
+      <nav aria-label="Table of contents">
+        <ul class="toc-list">
+          <li class="toc-item toc-level-2">
+            <a href="#setup-and-resources">Setup and Resources</a>
+          </li>
+          <li class="toc-item toc-level-2">
+            <a href="#step-by-step-protocol">Step-by-Step Protocol</a>
+          </li>
+          <li class="toc-item toc-level-2">
+            <a href="#quantum-circuit">Quantum Circuit</a>
+          </li>
+          <li class="toc-item toc-level-2">
+            <a href="#verifying-the-protocol-in-python">Verifying the Protocol in Python</a>
+          </li>
+        </ul>
+      </nav>
+    </details>
+
+    <div class="prose">
+      <p>Suppose Alice holds a qubit in an arbitrary, possibly unknown state \(\ket{\psi} = \alpha\ket{0} + \beta\ket{1}\) and wants to recreate that exact state in Bob's laboratory without physically sending a quantum system. Because the no-cloning theorem forbids copying \(\ket{\psi}\) and a single measurement reveals at most one classical bit of information, Alice cannot simply read \(\alpha\) and \(\beta\) and phone them to Bob. Instead, she consumes a pre-shared maximally entangled pair together with two classical bits.<sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup></p>
+
+<h2 id="setup-and-resources">Setup and Resources <a class="heading-anchor" href="#setup-and-resources" aria-label="Link to Setup and Resources">#</a></h2>
+<p>The protocol uses three qubits across two laboratories:</p>
+<ul>
+<li><strong>Qubit \(1\) (Alice)</strong>: the payload state \(\ket{\psi}_1 = \alpha\ket{0}_1 + \beta\ket{1}_1\), with \(\abs{\alpha}^2 + \abs{\beta}^2 = 1\).</li>
+<li><strong>Qubits \(2\) and \(3\) (Alice &amp; Bob)</strong>: a pre-shared maximally entangled Bell state \(\ket{\Phi^+}_{23} = \frac{1}{\sqrt{2}}(\ket{00}_{23} + \ket{11}_{23})\), where Alice holds qubit \(2\) and Bob holds qubit \(3\).</li>
+</ul>
+<p>Taking the tensor product gives the initial three-qubit joint state:
+<div class="math math-display">\[\ket{\Psi_0}_{123} = \ket{\psi}_1 \tensor \ket{\Phi^+}_{23} = \frac{1}{\sqrt{2}}\Big(\alpha\ket{000} + \alpha\ket{011} + \beta\ket{100} + \beta\ket{111}\Big).\]</div></p>
+
+<h2 id="step-by-step-protocol">Step-by-Step Protocol <a class="heading-anchor" href="#step-by-step-protocol" aria-label="Link to Step-by-Step Protocol">#</a></h2>
+<p><strong>Step 1 — Entangle payload and half of the Bell pair.</strong> Alice applies \(\text{CNOT}_{1 \to 2}\) with her payload qubit \(1\) as control and her Bell-pair qubit \(2\) as target, flipping qubit \(2\) whenever qubit \(1\) is \(\ket{1}\):
+<div class="math math-display">\[\ket{\Psi_1}_{123} = (\text{CNOT}_{1 \to 2} \tensor I)\ket{\Psi_0} = \frac{1}{\sqrt{2}}\Big(\alpha\ket{000} + \alpha\ket{011} + \beta\ket{110} + \beta\ket{101}\Big).\]</div></p>
+
+<p><strong>Step 2 — Apply Hadamard on the payload qubit.</strong> Alice applies \(H\) to qubit \(1\), mapping \(\ket{0} \mapsto \frac{1}{\sqrt{2}}(\ket{0} + \ket{1})\) and \(\ket{1} \mapsto \frac{1}{\sqrt{2}}(\ket{0} - \ket{1})\):
+<div class="math math-display">\[\begin{aligned}
+\ket{\Psi_2}_{123} &= (H \tensor I \tensor I)\ket{\Psi_1} \\
+&= \frac{1}{2}\Big[
+\ket{00}_{12}(\alpha\ket{0} + \beta\ket{1})_3
++ \ket{01}_{12}(\alpha\ket{1} + \beta\ket{0})_3 \\
+&\qquad + \ket{10}_{12}(\alpha\ket{0} - \beta\ket{1})_3
++ \ket{11}_{12}(\alpha\ket{1} - \beta\ket{0})_3
+\Big].
+\end{aligned}\]</div></p>
+
+<p><strong>Step 3 — Bell-basis measurement and classical communication.</strong> Together, \(\text{CNOT}_{1 \to 2}\) and \(H_1\) rotate the Bell basis on qubits \((1, 2)\) into the computational basis. Alice measures qubits \(1\) and \(2\) in the \(Z\)-basis, obtaining a pair of classical bits \((m_1, m_2) \in \{0, 1\}^2\) uniformly at random (each with probability \(\left(\tfrac{1}{2}\right)^2 = \tfrac{1}{4}\)), and sends \((m_1, m_2)\) to Bob over a classical channel.</p>
+
+<p><strong>Step 4 — Pauli correction at Bob's side.</strong> Conditioned on the two bits \((m_1, m_2)\) he receives, Bob applies \(U_{m_1 m_2} = Z^{m_1} X^{m_2}\) to qubit \(3\) (apply \(X\) if \(m_2 = 1\), then \(Z\) if \(m_1 = 1\)) to recover \(\ket{\psi}\) identically:</p>
+
+<table>
+<thead>
+<tr>
+<th>Alice's Outcome \((m_1, m_2)\)</th>
+<th>Probability</th>
+<th>Bob's Post-Measurement State</th>
+<th>Bob's Correction \(Z^{m_1} X^{m_2}\)</th>
+<th>Recovered State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(0, 0)</code></td>
+<td>\(1/4\)</td>
+<td>\(\alpha\ket{0} + \beta\ket{1} = \ket{\psi}\)</td>
+<td>\(I\)</td>
+<td>\(\ket{\psi}\)</td>
+</tr>
+<tr>
+<td><code>(0, 1)</code></td>
+<td>\(1/4\)</td>
+<td>\(\alpha\ket{1} + \beta\ket{0} = X\ket{\psi}\)</td>
+<td>\(X\)</td>
+<td>\(\ket{\psi}\)</td>
+</tr>
+<tr>
+<td><code>(1, 0)</code></td>
+<td>\(1/4\)</td>
+<td>\(\alpha\ket{0} - \beta\ket{1} = Z\ket{\psi}\)</td>
+<td>\(Z\)</td>
+<td>\(\ket{\psi}\)</td>
+</tr>
+<tr>
+<td><code>(1, 1)</code></td>
+<td>\(1/4\)</td>
+<td>\(\alpha\ket{1} - \beta\ket{0} = XZ\ket{\psi}\)</td>
+<td>\(ZX\)</td>
+<td>\(\ket{\psi}\)</td>
+</tr>
+</tbody>
+</table>
+
+<aside class="callout callout-theorem"><div class="callout-title"><span class="callout-label">Theorem</span> <span class="callout-name">(Exact State Recovery)</span></div><div class="callout-body">
+<p>Before Alice measures, the three-qubit state satisfies
+<div class="math math-display">\[(H \tensor I \tensor I)(\text{CNOT}_{1 \to 2} \tensor I)\left(\ket{\psi}_1 \tensor \ket{\Phi^+}_{23}\right) = \frac{1}{2} \sum_{m_1, m_2 \in \{0,1\}} \ket{m_1 m_2}_{12} \tensor \left(X^{m_2} Z^{m_1}\ket{\psi}\right)_3.\]</div>
+Consequently, for every measurement outcome \((m_1, m_2)\), Bob recovers \((Z^{m_1} X^{m_2})(X^{m_2} Z^{m_1})\ket{\psi} = \ket{\psi}\) with probability \(1\).</p>
+</div></aside>
+<aside class="callout callout-proof"><div class="callout-title"><span class="callout-label">Proof</span></div><div class="callout-body">
+<p>Because \(X^2 = Z^2 = I\), applying Bob's correction \(Z^{m_1} X^{m_2}\) in order (\(X^{m_2}\) first, then \(Z^{m_1}\)) cancels Alice's induced Pauli frame cleanly:
+<div class="math math-display">\[(Z^{m_1} X^{m_2})(X^{m_2} Z^{m_1})\ket{\psi} = Z^{m_1} (X^{m_2} X^{m_2}) Z^{m_1}\ket{\psi} = Z^{m_1} Z^{m_1}\ket{\psi} = \ket{\psi}.\]</div>
+Notice that on branch \((1, 1)\), applying \(Z\) before \(X\) would introduce an observable relative sign mismatch unless corrected in reverse order: \((ZX)(XZ) = Z(X^2)Z = Z^2 = I\) directly, with global phase \(+1\).</p>
+</div></aside>
+
+<h2 id="quantum-circuit">Quantum Circuit <a class="heading-anchor" href="#quantum-circuit" aria-label="Link to Quantum Circuit">#</a></h2>
+<p>The full protocol maps cleanly onto a three-wire circuit split between Alice (top two wires) and Bob (bottom wire). Single lines carry qubits; double lines denote the classical bits \((m_1, m_2)\) controlling Bob's single-qubit gates.<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup></p>
+
+<figure class="diagram">
+  <svg viewBox="0 0 640 210" width="640" height="210" role="img" aria-label="Quantum teleportation circuit">
+    <g stroke="currentColor" stroke-width="1.6" fill="none">
+      <!-- Bell pair bracket on q2, q3 -->
+      <path d="M 48 108 L 42 108 L 42 168 L 48 168"/>
+      <!-- Quantum wires -->
+      <line x1="84" y1="48" x2="275" y2="48"/>
+      <line x1="84" y1="108" x2="275" y2="108"/>
+      <line x1="84" y1="168" x2="578" y2="168"/>
+      <!-- Alice CNOT 1 -> 2 -->
+      <line x1="135" y1="48" x2="135" y2="117"/>
+      <circle cx="135" cy="108" r="9"/>
+      <line x1="126" y1="108" x2="144" y2="108"/>
+      <!-- Alice Hadamard on q1 -->
+      <rect x="195" y="30" width="36" height="36" rx="4" fill="var(--bg-elevated)"/>
+      <!-- Measurement boxes on q1, q2 -->
+      <rect x="275" y="35" width="32" height="26" rx="3" fill="var(--bg-elevated)"/>
+      <path d="M 282 54 A 9 9 0 0 1 300 54"/>
+      <line x1="291" y1="54" x2="299" y2="41"/>
+      <rect x="275" y="95" width="32" height="26" rx="3" fill="var(--bg-elevated)"/>
+      <path d="M 282 114 A 9 9 0 0 1 300 114"/>
+      <line x1="291" y1="114" x2="299" y2="101"/>
+      <!-- Classical channel boundary -->
+      <line x1="355" y1="22" x2="355" y2="196" stroke-dasharray="4 4"/>
+      <!-- Classical double wire m2 -> X (wire 2 to wire 3) -->
+      <polyline points="307,106.5 439.5,106.5 439.5,150"/>
+      <polyline points="307,109.5 436.5,109.5 436.5,150"/>
+      <!-- Classical double wire m1 -> Z (wire 1 to wire 3) -->
+      <polyline points="307,46.5 515.5,46.5 515.5,150"/>
+      <polyline points="307,49.5 512.5,49.5 512.5,150"/>
+      <!-- Bob X and Z correction gates -->
+      <rect x="420" y="150" width="36" height="36" rx="4" fill="var(--bg-elevated)"/>
+      <rect x="496" y="150" width="36" height="36" rx="4" fill="var(--bg-elevated)"/>
+    </g>
+    <!-- Control dot -->
+    <g fill="currentColor">
+      <circle cx="135" cy="48" r="4"/>
+    </g>
+    <!-- Labels -->
+    <g fill="currentColor" font-family="ui-monospace, monospace" font-size="13">
+      <text x="10" y="52">q1 |&#968;&gt;</text>
+      <text x="8" y="142">|&#934;+&gt;</text>
+      <text x="56" y="112">q2</text>
+      <text x="56" y="172">q3</text>
+      <text x="213" y="53" text-anchor="middle">H</text>
+      <text x="355" y="14" text-anchor="middle" font-size="11">2 classical bits (m1, m2)</text>
+      <text x="392" y="39" font-size="12">m1</text>
+      <text x="392" y="99" font-size="12">m2</text>
+      <text x="438" y="173" text-anchor="middle">X</text>
+      <text x="514" y="173" text-anchor="middle">Z</text>
+      <text x="588" y="172">|&#968;&gt;</text>
+    </g>
+  </svg>
+  <figcaption>Quantum teleportation circuit: Alice performs a Bell measurement on qubits \(1\) and \(2\) and sends classical bits \((m_1, m_2)\) to Bob, who applies \(X^{m_2}\) followed by \(Z^{m_1}\) to recover \(\ket{\psi}\) on qubit \(3\).</figcaption>
+</figure>
+
+<aside class="callout callout-remark"><div class="callout-title"><span class="callout-label">Remark</span> <span class="callout-name">(No-Cloning, No-Signaling, and Duality with Superdense Coding)</span></div><div class="callout-body">
+<p>Three structural facts keep teleportation consistent with quantum mechanics and relativity:</p>
+<ul>
+<li><strong>No-cloning holds</strong>: Alice's measurement projects qubits \(1\) and \(2\) onto a product state \(\ket{m_1 m_2}\), destroying her original copy of \(\ket{\psi}\).</li>
+<li><strong>No-signaling holds</strong>: before Bob receives \((m_1, m_2)\), averaging over all four outcomes yields \(\rho_3 = \frac{1}{4}\sum_{m_1,m_2} X^{m_2} Z^{m_1}\ketbra{\psi}{\psi} Z^{m_1} X^{m_2} = I/2\) — completely independent of \(\ket{\psi}\).</li>
+<li><strong>Duality with superdense coding</strong>: <a href="/posts/superdense-coding/">superdense coding</a> trades \(1\) Bell pair + \(1\) qubit to transmit \(2\) classical bits; teleportation trades \(1\) Bell pair + \(2\) classical bits to transmit \(1\) qubit.</li>
+</ul>
+</div></aside>
+
+<h2 id="verifying-the-protocol-in-python">Verifying the Protocol in Python <a class="heading-anchor" href="#verifying-the-protocol-in-python" aria-label="Link to Verifying the Protocol in Python">#</a></h2>
+<p>We can verify exact recovery for arbitrary complex amplitudes \((\alpha, \beta)\) across all four measurement branches on an \(8\)-component statevector:</p>
+<pre><code class="language-python"><div class="code-block" data-lang="python"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">math</span> <span class="kn">import</span> <span class="n">sqrt</span>
+
+<span class="n">S</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">teleport_check</span><span class="p">(</span><span class="n">alpha</span><span class="p">:</span> <span class="nb">complex</span><span class="p">,</span> <span class="n">beta</span><span class="p">:</span> <span class="nb">complex</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="c1"># Initial 3-qubit state: (a|0&gt; + b|1&gt;) tensor (|00&gt; + |11&gt;) / sqrt(2)</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="p">[</span><span class="n">alpha</span> <span class="o">*</span> <span class="n">S</span><span class="p">,</span> <span class="mi">0</span><span class="n">j</span><span class="p">,</span> <span class="mi">0</span><span class="n">j</span><span class="p">,</span> <span class="n">alpha</span> <span class="o">*</span> <span class="n">S</span><span class="p">,</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">S</span><span class="p">,</span> <span class="mi">0</span><span class="n">j</span><span class="p">,</span> <span class="mi">0</span><span class="n">j</span><span class="p">,</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">S</span><span class="p">]</span>
+
+    <span class="c1"># Step 1: CNOT_{1-&gt;2} swaps |10*&gt; &lt;-&gt; |11*&gt;</span>
+    <span class="n">state</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="n">state</span><span class="p">[</span><span class="mi">5</span><span class="p">],</span> <span class="n">state</span><span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="n">state</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="n">state</span><span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="n">state</span><span class="p">[</span><span class="mi">7</span><span class="p">],</span> <span class="n">state</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="n">state</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span>
+
+    <span class="c1"># Step 2: Hadamard on qubit 1</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="n">j</span><span class="p">]</span> <span class="o">*</span> <span class="mi">8</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+        <span class="n">out</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="o">+</span> <span class="n">state</span><span class="p">[</span><span class="n">r</span> <span class="o">+</span> <span class="mi">4</span><span class="p">])</span> <span class="o">*</span> <span class="n">S</span>
+        <span class="n">out</span><span class="p">[</span><span class="n">r</span> <span class="o">+</span> <span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="o">-</span> <span class="n">state</span><span class="p">[</span><span class="n">r</span> <span class="o">+</span> <span class="mi">4</span><span class="p">])</span> <span class="o">*</span> <span class="n">S</span>
+
+    <span class="c1"># Steps 3 &amp; 4: measure (m1, m2) and apply Z^{m1} X^{m2} on Bob&#39;s qubit</span>
+    <span class="k">for</span> <span class="n">m1</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">m2</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="n">base</span> <span class="o">=</span> <span class="p">(</span><span class="n">m1</span> <span class="o">&lt;&lt;</span> <span class="mi">2</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">m2</span> <span class="o">&lt;&lt;</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">b0</span><span class="p">,</span> <span class="n">b1</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="n">base</span><span class="p">],</span> <span class="n">out</span><span class="p">[</span><span class="n">base</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+            <span class="n">prob</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">b0</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="n">b1</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+            <span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">prob</span> <span class="o">-</span> <span class="mf">0.25</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-12</span>
+            <span class="n">norm</span> <span class="o">=</span> <span class="n">sqrt</span><span class="p">(</span><span class="n">prob</span><span class="p">)</span>
+            <span class="n">b0</span><span class="p">,</span> <span class="n">b1</span> <span class="o">=</span> <span class="n">b0</span> <span class="o">/</span> <span class="n">norm</span><span class="p">,</span> <span class="n">b1</span> <span class="o">/</span> <span class="n">norm</span>
+            <span class="k">if</span> <span class="n">m2</span><span class="p">:</span>  <span class="c1"># X correction first</span>
+                <span class="n">b0</span><span class="p">,</span> <span class="n">b1</span> <span class="o">=</span> <span class="n">b1</span><span class="p">,</span> <span class="n">b0</span>
+            <span class="k">if</span> <span class="n">m1</span><span class="p">:</span>  <span class="c1"># Z correction second</span>
+                <span class="n">b1</span> <span class="o">=</span> <span class="o">-</span><span class="n">b1</span>
+            <span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">b0</span> <span class="o">-</span> <span class="n">alpha</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-12</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">b1</span> <span class="o">-</span> <span class="n">beta</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-12</span>
+
+<span class="k">for</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">beta</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.8</span><span class="n">j</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mf">0.6</span> <span class="o">-</span> <span class="mf">0.8</span><span class="n">j</span><span class="p">))]:</span>
+    <span class="n">teleport_check</span><span class="p">(</span><span class="n">alpha</span><span class="p">,</span> <span class="n">beta</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Verified exact recovery for |psi&gt; = (</span><span class="si">{</span><span class="n">alpha</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)|0&gt; + (</span><span class="si">{</span><span class="n">beta</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)|1&gt;&quot;</span><span class="p">)</span>
+</pre></div></div></code></pre>
+
+<hr class="footnotes-sep" />
+<section class="footnotes">
+<ol class="footnotes-list">
+<li id="fn1" class="footnote-item"><p>Charles H. Bennett, Gilles Brassard, Claude Cr&eacute;peau, Richard Jozsa, Asher Peres, and William K. Wootters, <em>Teleporting an Unknown Quantum State via Dual Classical and Einstein–Podolsky–Rosen Channels</em>, Physical Review Letters 70, 1895, 1993. <a href="#fnref1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn2" class="footnote-item"><p>By the principle of deferred measurement, if all three qubits sit inside a single device, the classically controlled \(X\) and \(Z\) operations can be replaced by quantum \(\text{CNOT}_{2 \to 3}\) and \(\text{CZ}_{1 \to 3}\) gates before measuring qubits \(1\) and \(2\). <a href="#fnref2" class="footnote-backref">↩︎</a></p>
+</li>
+</ol>
+</section>
+
+    </div>
+
+    <post-nav slug="quantum-teleportation"></post-nav>
+  </article>
+
+  <aside class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sticky">
+      <div class="toc-title">On this page</div>
+      <ul class="toc-list">
+        <li class="toc-item toc-level-2">
+          <a href="#setup-and-resources">Setup and Resources</a>
+        </li>
+        <li class="toc-item toc-level-2">
+          <a href="#step-by-step-protocol">Step-by-Step Protocol</a>
+        </li>
+        <li class="toc-item toc-level-2">
+          <a href="#quantum-circuit">Quantum Circuit</a>
+        </li>
+        <li class="toc-item toc-level-2">
+          <a href="#verifying-the-protocol-in-python">Verifying the Protocol in Python</a>
+        </li>
+      </ul>
+    </div>
+  </aside>
+</div>
+  </main>
+
+  <site-footer></site-footer>
+</body>
+</html>

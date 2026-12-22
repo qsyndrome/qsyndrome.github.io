@@ -1,19 +1,21 @@
 :root {
-  --bg: #fcfbf8;
-  --bg-elevated: #f5f3ed;
-  --bg-code: #f4f2ec;
-  --text: #1c1d1f;
-  --text-muted: #5b6068;
-  --text-faint: #7b8088;
-  --border: #e3dfd5;
-  --border-strong: #c9c3b6;
-  --accent: #1e4d7b;
-  --accent-hover: #143759;
-  --accent-soft: rgba(30, 77, 123, 0.08);
+  --bg: #f7ece8;
+  --bg-elevated: #f0e2dd;
+  --bg-code: #efe0db;
+  --text: #241c1b;
+  --text-muted: #645350;
+  --text-faint: #846f6b;
+  --border: #e2cfc9;
+  --border-strong: #cab0a8;
+  --accent: #8b2e2e;
+  --accent-hover: #691f1f;
+  --accent-soft: rgba(139, 46, 46, 0.09);
   --callout-theorem: #1e4d7b;
   --callout-definition: #25634b;
   --callout-remark: #7a5c1f;
-  --callout-proof: #5b6068;
+  --callout-proof: #645350;
+  --orbit-stroke: rgba(139, 46, 46, 0.11);
+  --orbit-stroke-faint: rgba(139, 46, 46, 0.065);
 
   --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Charter, Georgia, Cambria, "Times New Roman", serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -39,4 +41,6 @@
   --callout-definition: #6cc59e;
   --callout-remark: #d9b15f;
   --callout-proof: #a2a8b2;
+  --orbit-stroke: rgba(124, 179, 232, 0.11);
+  --orbit-stroke-faint: rgba(124, 179, 232, 0.065);
 }

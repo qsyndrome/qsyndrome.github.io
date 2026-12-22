@@ -2,17 +2,18 @@
 .theme-toggle {
   appearance: none;
   background: transparent;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--radius);
   color: var(--text-muted);
   cursor: pointer;
-  padding: 0.2rem 0.48rem;
-  font-size: 0.9rem;
-  line-height: 1.2;
+  padding: 0.24rem 0.55rem;
+  font-size: 0.88rem;
+  line-height: 1.3;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .theme-toggle:hover {
-  border-color: var(--border-strong);
+  background: var(--accent-soft);
   color: var(--text);
 }
 
@@ -53,87 +54,53 @@
   color: var(--text);
 }
 
-/* Topic cards & hubs */
-.topic-card {
-  display: block;
-  padding: 0.95rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg-elevated);
-  text-decoration: none;
-  color: inherit;
-  transition: border-color 0.15s ease;
-}
-
-.topic-card:hover {
-  border-color: var(--accent);
-  color: inherit;
-}
-
-.topic-card-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.35rem;
-}
-
-.topic-card-title {
-  margin: 0;
-  font-size: 1rem;
-}
-
-.topic-count {
+/* Hub lists */
+.hub-count {
   font-family: var(--font-sans);
   font-size: 0.78rem;
   color: var(--text-faint);
   white-space: nowrap;
 }
 
-.topic-card-desc {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 0.85rem;
-  line-height: 1.48;
-  color: var(--text-muted);
-}
-
-.topic-hub-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+.hub-list {
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
 }
 
-.topic-hub-item {
+.hub-item {
   padding: 1rem 1.15rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
 
-.topic-hub-head {
+.hub-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
 }
 
-.topic-hub-head h2 {
+.hub-head h2 {
   margin: 0;
   padding: 0;
   font-size: 1.15rem;
 }
 
-.topic-hub-head a {
+.hub-head a {
   text-decoration: none;
   color: var(--text);
 }
 
-.topic-hub-head a:hover {
+.hub-head a:hover {
   color: var(--accent);
 }
 
-.topic-hub-desc {
-  margin: 0.35rem 0 0.55rem;
+.hub-desc {
+  margin: 0.35rem 0 0;
   color: var(--text-muted);
   font-size: 0.96rem;
 }
@@ -180,7 +147,6 @@
   color: var(--accent);
 }
 
-.post-row-topic,
 .post-row-meta {
   font-family: var(--font-sans);
   font-size: 0.8rem;
@@ -200,55 +166,6 @@
     grid-template-columns: 1fr;
     gap: 0.2rem;
   }
-}
-
-/* Tags */
-.tag-filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-bottom: 1.25rem;
-}
-
-.tag-pill {
-  appearance: none;
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.tag-pill:hover {
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-.tag-pill.is-active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.tag-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.4rem;
-}
-
-.tag-chip {
-  font-family: var(--font-sans);
-  font-size: 0.76rem;
-  color: var(--text-muted);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 0.08rem 0.42rem;
 }
 
 /* Post header & metadata */
@@ -310,11 +227,6 @@
 
 .series-box-head {
   font-weight: 600;
-}
-
-.series-box-count {
-  font-weight: 400;
-  color: var(--text-muted);
 }
 
 .series-box-links {
@@ -517,17 +429,6 @@
     text-align: left;
     align-items: flex-start;
   }
-}
-
-.archive-year {
-  margin-bottom: 1.8rem;
-}
-
-.archive-year h2 {
-  margin-top: 0;
-  margin-bottom: 0.4rem;
-  font-size: 1.12rem;
-  color: var(--text-muted);
 }
 
 .empty-state {

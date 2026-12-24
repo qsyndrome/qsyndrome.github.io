@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Distributed Computing — qsyndrome</title>
+  <meta name="description" content="Notes on distributed systems, consensus, fault tolerance, and concurrent algorithms.">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/syntax.css">
+  <script src="/assets/js/site-data.js"></script>
+  <script src="/assets/js/components.js"></script>
+  <script defer src="/assets/js/main.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+
+  <main class="site-main">
+<div class="container page-narrow">
+  <header class="page-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/series/">Series</a>
+      <span aria-hidden="true">/</span>
+      <span>Distributed Computing</span>
+    </nav>
+    <h1>Distributed Computing</h1>
+    <p class="lead">Notes on distributed systems, consensus, fault tolerance, and concurrent algorithms.</p>
+  </header>
+
+  <series-posts slug="distributed-computing"></series-posts>
+</div>
+  </main>
+
+  <site-footer></site-footer>
+</body>
+</html>

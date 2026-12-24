@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leader Election in Production CDNs: How Akamai Coordinates the Edge — qsyndrome</title>
+  <meta name="description" content="How global CDNs like Akamai use quorum-based leader election across edge clusters, mapping engines, and configuration pipelines—and how production fault models contrast with sublinear theory.">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/syntax.css">
+  <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
+  <script defer src="/assets/vendor/katex/katex.min.js"></script>
+  <script defer src="/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="/assets/js/math.js"></script>
+  <script src="/assets/js/site-data.js"></script>
+  <script src="/assets/js/components.js"></script>
+  <script defer src="/assets/js/main.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+
+  <main class="site-main">
+<div class="container post-shell has-toc">
+  <article class="post-article">
+    <header class="post-header">
+      <post-breadcrumb slug="leader-election-in-cdns-akamai"></post-breadcrumb>
+      <h1 class="post-title">Leader Election in Production CDNs: How Akamai Coordinates the Edge</h1>
+      <p class="post-subtitle">How global CDNs like Akamai use quorum-based leader election across edge clusters, mapping engines, and configuration pipelines—and how production fault models contrast with sublinear theory.</p>
+      <div class="post-meta">
+        <time datetime="2026-12-24">2026-12-24</time>
+      </div>
+    </header>
+
+    <post-series-box slug="leader-election-in-cdns-akamai"></post-series-box>
+
+    <details class="toc-mobile">
+      <summary>Contents</summary>
+      <nav aria-label="Table of contents">
+        <ul class="toc-list">
+          <li class="toc-item toc-level-2">
+            <a href="#why-a-cdn-needs-leader-election">Why a CDN Needs Leader Election</a>
+          </li>
+          <li class="toc-item toc-level-2">
+            <a href="#three-roles-in-akamaistyle-cdns">Three Roles in Akamai's Architecture</a>
+          </li>
+          <li class="toc-item toc-level-2">
+            <a href="#safety-vs-liveness-and-quorums">Safety vs. Liveness: At-Most-One, At-Least-One, and Quorums</a>
+          </li>
+          <li class="toc-item toc-level-2">
+            <a href="#simulating-quorum-failover-in-python">Simulating Quorum Failover and Partitions in Python</a>
+          </li>
+        </ul>
+      </nav>
+    </details>
+
+    <div class="prose">
+      <p>In the previous two notes, we studied <a href="/posts/classical-leader-election/">the Candidate–Referee algorithm</a> and <a href="/posts/classical-leader-election-model/">the synchronous model</a> that achieves \(O(\sqrt{n \log^3 n})\) message complexity. Real-world distributed infrastructure—most notably global Content Delivery Networks (CDNs) like Akamai—faces a complementary challenge. A global CDN operates hundreds of thousands of edge servers across thousands of network locations.<sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup> While serving cached HTTP objects at the edge is embarrassingly parallel, the <em>control plane</em> that steers traffic, publishes configurations, and triggers cache purges cannot run as uncoordinated peers without risking split-brain routing or conflicting state updates. Leader election is the primitive that turns replicated, fault-tolerant control-plane processes into safe single-writer coordinators.</p>
+
+<h2 id="why-a-cdn-needs-leader-election">Why a CDN Needs Leader Election <a class="heading-anchor" href="#why-a-cdn-needs-leader-election" aria-label="Link to Why a CDN Needs Leader Election">#</a></h2>
+<p>A CDN cleanly separates its <strong>data plane</strong> from its <strong>control plane</strong>:</p>
+<ul>
+<li><strong>Data plane (stateless / locally cached):</strong> Edge HTTP proxies answer client requests independently using local caches and consistent hashing, requiring zero global consensus per request.</li>
+<li><strong>Control plane (coordinated &amp; replicated):</strong> Mapping engines, configuration publishers, and cluster health monitors must remain highly available despite server crashes, rack power losses, and wide-area network partitions. Replicating these controllers eliminates single points of failure, but introduces a multi-writer hazard: two replicas reacting to slightly different network telemetry could emit conflicting DNS maps or out-of-order customer configurations.</li>
+</ul>
+<p>Leader election resolves this hazard by dynamically designating one healthy replica as the authoritative coordinator for a given epoch (or term), while standbys monitor its liveness via heartbeats and stand ready to take over within seconds.</p>
+
+<h2 id="three-roles-in-akamaistyle-cdns">Three Roles in Akamai's Architecture <a class="heading-anchor" href="#three-roles-in-akamaistyle-cdns" aria-label="Link to Three Roles in Akamai's Architecture">#</a></h2>
+<p>As documented in Akamai's system architecture literature,<sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup> leader election appears at three distinct layers of the CDN hierarchy:</p>
+<ol>
+<li><strong>Local Edge Cluster Coordination:</strong> Inside each regional Point of Presence (PoP), an edge cluster of \(10\text{–}100\) servers shares local load-balancing duties. A cluster leader aggregates per-server CPU, disk, and bandwidth telemetry, manages virtual IP (VIP) ownership, and reports a single summarized capacity vector upstream to the global mapping system.</li>
+<li><strong>Global Mapping &amp; DNS Control Plane:</strong> Akamai's mapping system continuously scores internet paths (latency, packet loss, BGP reachability) and updates DNS responses with short TTLs (around \(20\text{ s}\)) to steer users away from congested clusters. Replicated mapping engines elect an authoritative publisher per region/partition so that DNS zone updates are versioned monotonically.</li>
+<li><strong>Configuration &amp; Fast-Purge Serialization (ACMS):</strong> Customer TLS certificates, WAF rules, routing metadata, and cache-invalidation ("fast purge") commands must reach hundreds of thousands of edge servers in a consistent order. Akamai's Configuration Management System (ACMS) uses Paxos-style quorum consensus—where a strict-majority leader sequences configuration versions before fanning them out down a distribution tree.<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup></li>
+</ol>
+
+<figure class="diagram">
+  <svg viewBox="0 0 640 245" width="640" height="245" role="img" aria-label="Three-tier CDN architecture showing majority-quorum leader in global control plane, cluster leaders in edge PoPs, and end-user/origin traffic">
+    <g stroke="currentColor" stroke-width="1.5" fill="none">
+      <!-- Tier 1: Global Control Plane -->
+      <rect x="70" y="16" width="500" height="70" rx="8" stroke-dasharray="4 4"/>
+      <circle cx="170" cy="54" r="16" fill="var(--bg-elevated)" stroke-width="2.4"/>
+      <circle cx="265" cy="54" r="15" fill="var(--bg-elevated)"/>
+      <circle cx="360" cy="54" r="15" fill="var(--bg-elevated)"/>
+      <circle cx="455" cy="54" r="15" fill="var(--bg-elevated)"/>
+      <!-- Quorum links -->
+      <line x1="186" y1="54" x2="250" y2="54"/>
+      <line x1="280" y1="54" x2="345" y2="54"/>
+      <line x1="375" y1="54" x2="440" y2="54"/>
+      <!-- Tier 2: Edge Clusters -->
+      <rect x="30" y="122" width="180" height="58" rx="6" fill="var(--bg-elevated)"/>
+      <rect x="230" y="122" width="180" height="58" rx="6" fill="var(--bg-elevated)"/>
+      <rect x="430" y="122" width="180" height="58" rx="6" fill="var(--bg-elevated)"/>
+      <!-- Control dissemination arrows -->
+      <line x1="170" y1="70" x2="120" y2="122"/>
+      <line x1="170" y1="70" x2="320" y2="122"/>
+      <line x1="170" y1="70" x2="520" y2="122"/>
+      <!-- Tier 3: Origin Shield & End Users -->
+      <line x1="120" y1="180" x2="120" y2="210" stroke-dasharray="3 3"/>
+      <line x1="320" y1="180" x2="320" y2="210" stroke-dasharray="3 3"/>
+      <line x1="520" y1="180" x2="520" y2="210" stroke-dasharray="3 3"/>
+    </g>
+    <g fill="currentColor" font-family="ui-monospace, monospace" font-size="11.5">
+      <text x="320" y="30" text-anchor="middle" font-size="11">Global Control Plane (ACMS / Mapping Quorum, N = 5)</text>
+      <text x="170" y="58" text-anchor="middle" font-weight="bold">L*</text>
+      <text x="265" y="58" text-anchor="middle">R₂</text>
+      <text x="360" y="58" text-anchor="middle">R₃</text>
+      <text x="455" y="58" text-anchor="middle">R₄</text>
+      <text x="515" y="58" text-anchor="middle" font-size="10.5">...</text>
+
+      <text x="120" y="145" text-anchor="middle" font-weight="bold">Edge Cluster A</text>
+      <text x="120" y="163" text-anchor="middle" font-size="10.5">Cluster Leader + Proxies</text>
+
+      <text x="320" y="145" text-anchor="middle" font-weight="bold">Edge Cluster B</text>
+      <text x="320" y="163" text-anchor="middle" font-size="10.5">Cluster Leader + Proxies</text>
+
+      <text x="520" y="145" text-anchor="middle" font-weight="bold">Edge Cluster C</text>
+      <text x="520" y="163" text-anchor="middle" font-size="10.5">Cluster Leader + Proxies</text>
+
+      <text x="120" y="228" text-anchor="middle" font-size="11">End Users &amp; Origin Shield</text>
+      <text x="320" y="228" text-anchor="middle" font-size="11">End Users &amp; Origin Shield</text>
+      <text x="520" y="228" text-anchor="middle" font-size="11">End Users &amp; Origin Shield</text>
+    </g>
+  </svg>
+  <figcaption>Hierarchical leader election in a global CDN: a small majority-quorum leader \(L^*\) serializes global configs and DNS maps, then disseminates updates to local edge cluster leaders.</figcaption>
+</figure>
+
+<h2 id="safety-vs-liveness-and-quorums">Safety vs. Liveness: At-Most-One, At-Least-One, and Quorums <a class="heading-anchor" href="#safety-vs-liveness-and-quorums" aria-label="Link to Safety vs. Liveness: At-Most-One, At-Least-One, and Quorums">#</a></h2>
+<p>Unlike synchronous theoretical models where no messages are dropped, a global WAN experiences asymmetric packet loss and BGP partitions. Under the CAP trade-off, Akamai's engineering distinguishes two explicit leader-election semantics depending on whether a subsystem prioritizes consistency or availability:<sup class="footnote-ref"><a href="#fn1" id="fnref1b">[1]</a></sup></p>
+
+<aside class="callout callout-definition"><div class="callout-title"><span class="callout-label">Definition</span> <span class="callout-name">(At-Most-One vs. At-Least-One Leader Election)</span></div><div class="callout-body">
+<ul>
+<li><strong>At-Most-One Election (Safety-First):</strong> A candidate may become leader only after securing votes from a strict majority quorum (\(> N/2\)) of the replica group. During a network partition, the minority side elects <em>zero</em> leaders rather than risking split-brain. Used for ACMS config sequencing and authoritative state mutations.</li>
+<li><strong>At-Least-One Election (Liveness-First):</strong> Any reachable connected component elects a local leader so edge traffic continues flowing even if cut off from the global core. Used for local edge cluster health reporting and VIP failover when temporary inconsistency is cheaper than downtime.</li>
+</ul>
+</div></aside>
+
+<p>Notice the mathematical parallel between production Paxos/Raft quorums and the Candidate–Referee protocol from our earlier posts: both rely on <strong>quorum intersection</strong> to prevent two candidates from winning simultaneously.</p>
+
+<aside class="callout callout-theorem"><div class="callout-title"><span class="callout-label">Theorem</span> <span class="callout-name">(Deterministic Majority Quorum Intersection)</span></div><div class="callout-body">
+<p>In a control-plane group of \(N\) replicas, if every candidate must collect votes from a quorum \(Q \subseteq \{1, \dots, N\}\) of size \(\abs{Q} \ge \lfloor N/2 \rfloor + 1\), then any two quorums \(Q_1, Q_2\) satisfy \(\abs{Q_1 \cap Q_2} \ge 1\). Consequently, at most one candidate can win in any given term.</p>
+</div></aside>
+
+<aside class="callout callout-proof"><div class="callout-title"><span class="callout-label">Proof</span></div><div class="callout-body">
+<p>By inclusion–exclusion on the \(N\)-element replica set,
+<div class="math math-display">\[\abs{Q_1 \cap Q_2} = \abs{Q_1} + \abs{Q_2} - \abs{Q_1 \cup Q_2} \ge 2\left(\left\lfloor \frac{N}{2} \right\rfloor + 1\right) - N \ge 1.\]</div>
+Because each replica votes for at most one candidate per term, the shared replica in \(Q_1 \cap Q_2\) cannot grant a vote to two distinct candidates in the same term.</p>
+</div></aside>
+
+<p>Comparing this deterministic majority quorum against the randomized KPPRT algorithm highlights how production requirements shift the design:</p>
+
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>KPPRT Sublinear Theory</th>
+<th>Production CDN Control Plane (Akamai-style)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Participant count</td>
+<td>\(n\) nodes across the full network (\(n \gg 10^4\))</td>
+<td>Small replica group \(N \in \{3, 5, 7\}\) per control cell</td>
+</tr>
+<tr>
+<td>Quorum mechanism</td>
+<td>Randomized birthday-paradox overlap, \(q = \Theta(\sqrt{n \log n})\)</td>
+<td>Deterministic strict majority, \(\abs{Q} = \lfloor N/2 \rfloor + 1\)</td>
+</tr>
+<tr>
+<td>Fault &amp; timing model</td>
+<td>Synchronous rounds, simultaneous wake-up, fault-free</td>
+<td>Partial synchrony, crash faults, network partitions</td>
+</tr>
+<tr>
+<td>Termination</td>
+<td>Implicit (non-leaders stay silent)</td>
+<td>Explicit (all replicas &amp; clients learn leader/epoch)</td>
+</tr>
+<tr>
+<td>Message complexity</td>
+<td>\(O(\sqrt{n \log^3 n})\) total across \(2\) rounds</td>
+<td>\(O(N^2)\) per election; \(O(N)\) steady-state heartbeats</td>
+</tr>
+</tbody>
+</table>
+
+<aside class="callout callout-remark"><div class="callout-title"><span class="callout-label">Remark</span> <span class="callout-name">(Why CDNs Don't Run Consensus Across All \(10^5\) Edge Servers)</span></div><div class="callout-body">
+<p>Running \(O(N^2)\) majority consensus directly across \(10^5\) edge servers would stall on wide-area tail latency and burn bandwidth. Instead, CDNs compose <em>hierarchy</em> with <em>small-group consensus</em>: a \(5\)-node Paxos/Raft cell elects a leader with \(O(1)\) practical overhead, and that leader pushes signed config snapshots or DNS maps to the \(10^5\) edge servers via an asynchronous fan-out tree.</p>
+</div></aside>
+
+<h2 id="simulating-quorum-failover-in-python">Simulating Quorum Failover and Partitions in Python <a class="heading-anchor" href="#simulating-quorum-failover-in-python" aria-label="Link to Simulating Quorum Failover and Partitions in Python">#</a></h2>
+<p>The Python simulation below models a \(5\)-node CDN control-plane cell under At-Most-One majority voting across three events: initial election, leader crash with automatic term failover, and a network partition splitting the cluster into \(\{0, 1, 2\}\) and \(\{3, 4\}\):</p>
+<pre><code class="language-python"><div class="code-block" data-lang="python"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">elect_at_most_one</span><span class="p">(</span><span class="n">total_nodes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">reachable</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">term</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">quorum</span> <span class="o">=</span> <span class="n">total_nodes</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">reachable</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">quorum</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># Minority partition: safety forbids electing a leader</span>
+    <span class="c1"># Deterministic priority rotation across terms among reachable nodes</span>
+    <span class="n">candidate</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">reachable</span><span class="p">)[</span><span class="n">term</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">reachable</span><span class="p">)]</span>
+    <span class="n">votes</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">reachable</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">candidate</span> <span class="k">if</span> <span class="n">votes</span> <span class="o">&gt;=</span> <span class="n">quorum</span> <span class="k">else</span> <span class="kc">None</span>
+
+<span class="n">N</span> <span class="o">=</span> <span class="mi">5</span>
+<span class="n">all_nodes</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">))</span>
+
+<span class="c1"># 1. Normal operation: all 5 replicas healthy</span>
+<span class="n">leader_t1</span> <span class="o">=</span> <span class="n">elect_at_most_one</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">all_nodes</span><span class="p">,</span> <span class="n">term</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">leader_t1</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+
+<span class="c1"># 2. Leader crashes: remaining 4 replicas re-elect in term 2</span>
+<span class="n">survivors</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">all_nodes</span> <span class="k">if</span> <span class="n">i</span> <span class="o">!=</span> <span class="n">leader_t1</span><span class="p">]</span>
+<span class="n">leader_t2</span> <span class="o">=</span> <span class="n">elect_at_most_one</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">survivors</span><span class="p">,</span> <span class="n">term</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">leader_t2</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">leader_t2</span> <span class="o">!=</span> <span class="n">leader_t1</span>
+
+<span class="c1"># 3. Network partition: {0, 1, 2} vs {3, 4}</span>
+<span class="n">part_a</span><span class="p">,</span> <span class="n">part_b</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]</span>
+<span class="n">leader_a</span> <span class="o">=</span> <span class="n">elect_at_most_one</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">part_a</span><span class="p">,</span> <span class="n">term</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">leader_b</span> <span class="o">=</span> <span class="n">elect_at_most_one</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">part_b</span><span class="p">,</span> <span class="n">term</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">leader_a</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">leader_b</span> <span class="ow">is</span> <span class="kc">None</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Term 1 (healthy): leader = node </span><span class="si">{</span><span class="n">leader_t1</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Term 2 (node </span><span class="si">{</span><span class="n">leader_t1</span><span class="si">}</span><span class="s2"> crashed): failover leader = node </span><span class="si">{</span><span class="n">leader_t2</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Term 3 (partition): majority {0,1,2} -&gt; node </span><span class="si">{</span><span class="n">leader_a</span><span class="si">}</span><span class="s2">, minority {3,4} -&gt; </span><span class="si">{</span><span class="n">leader_b</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div></div></code></pre>
+
+<hr class="footnotes-sep" />
+<section class="footnotes">
+<ol class="footnotes-list">
+<li id="fn1" class="footnote-item"><p>Erik Nygren, Ramesh K. Sitaraman, and Jennifer Sun, <em>The Akamai Network: A Platform for High-Performance Internet Applications</em>, ACM SIGOPS Operating Systems Review 44(3), 2–19, 2010. <a href="#fnref1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn2" class="footnote-item"><p>Leslie Lamport, <em>The Part-Time Parliament</em>, ACM Transactions on Computer Systems 16(2), 133–169, 1998; Diego Ongaro and John Ousterhout, <em>In Search of an Understandable Consensus Algorithm</em>, USENIX ATC, 2014. <a href="#fnref2" class="footnote-backref">↩︎</a></p>
+</li>
+</ol>
+</section>
+
+    </div>
+
+    <post-nav slug="leader-election-in-cdns-akamai"></post-nav>
+  </article>
+
+  <aside class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sticky">
+      <div class="toc-title">On this page</div>
+      <ul class="toc-list">
+        <li class="toc-item toc-level-2">
+          <a href="#why-a-cdn-needs-leader-election">Why a CDN Needs Leader Election</a>
+        </li>
+        <li class="toc-item toc-level-2">
+          <a href="#three-roles-in-akamaistyle-cdns">Three Roles in Akamai's Architecture</a>
+        </li>
+        <li class="toc-item toc-level-2">
+          <a href="#safety-vs-liveness-and-quorums">Safety vs. Liveness: At-Most-One, At-Least-One, and Quorums</a>
+        </li>
+        <li class="toc-item toc-level-2">
+          <a href="#simulating-quorum-failover-in-python">Simulating Quorum Failover and Partitions in Python</a>
+        </li>
+      </ul>
+    </div>
+  </aside>
+</div>
+  </main>
+
+  <site-footer></site-footer>
+</body>
+</html>

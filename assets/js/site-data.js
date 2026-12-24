@@ -17,9 +17,35 @@ window.SITE_DATA = {
       title: "Stabilizer Formalism Notes",
       description: "Compact notes on Pauli groups, syndromes, and quantum error-correcting codes.",
     },
+    {
+      slug: "distributed-computing",
+      title: "Distributed Computing",
+      description: "Notes on distributed systems, consensus, fault tolerance, and concurrent algorithms.",
+    },
   ],
   // Ordered newest -> oldest
   posts: [
+    {
+      slug: "leader-election-in-cdns-akamai",
+      title: "Leader Election in Production CDNs: How Akamai Coordinates the Edge",
+      date: "2026-12-24",
+      summary: "How global CDNs like Akamai use quorum-based leader election across edge clusters, mapping engines, and configuration pipelines—and how production fault models contrast with sublinear theory.",
+      series: "distributed-computing",
+    },
+    {
+      slug: "classical-leader-election-model",
+      title: "Classical Leader Election Model Leading to O(√(n log³ n)) Message Complexity",
+      date: "2026-12-24",
+      summary: "Why sublinear O(√(n log³ n)) leader election is possible: dissecting the synchronous CONGEST, complete-graph, implicit-termination, and randomized model assumptions.",
+      series: "distributed-computing",
+    },
+    {
+      slug: "classical-leader-election",
+      title: "Classical Leader Election in O(√(n log³ n)) Messages",
+      date: "2026-12-24",
+      summary: "How the randomized Candidate–Referee protocol breaks the linear message barrier in complete networks, electing a unique leader in 2 rounds using O(√(n log³ n)) messages.",
+      series: "distributed-computing",
+    },
     {
       slug: "quantum-teleportation",
       title: "Quantum Teleportation Using a Maximally Entangled State",

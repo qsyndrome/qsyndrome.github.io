@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classical Leader Election in O(√(n log³ n)) Messages — qsyndrome</title>
+  <meta name="description" content="How the randomized Candidate–Referee protocol breaks the linear message barrier in complete networks, electing a unique leader in 2 rounds using O(√(n log³ n)) messages.">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/layout.css">
+  <link rel="stylesheet" href="/assets/css/components.css">
+  <link rel="stylesheet" href="/assets/css/syntax.css">
+  <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
+  <script defer src="/assets/vendor/katex/katex.min.js"></script>
+  <script defer src="/assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="/assets/js/math.js"></script>
+  <script src="/assets/js/site-data.js"></script>
+  <script src="/assets/js/components.js"></script>
+  <script defer src="/assets/js/main.js"></script>
+</head>
+<body>
+  <site-header></site-header>
+
+  <main class="site-main">
+<div class="container post-shell has-toc">
+  <article class="post-article">
+    <header class="post-header">
+      <post-breadcrumb slug="classical-leader-election"></post-breadcrumb>
+      <h1 class="post-title">Classical Leader Election in \(O(\sqrt{n \log^3 n})\) Messages</h1>
+      <p class="post-subtitle">How the randomized Candidate–Referee protocol breaks the linear message barrier in complete networks, electing a unique leader in 2 rounds using \(O(\sqrt{n \log^3 n})\) messages.</p>
+      <div class="post-meta">
+        <time datetime="2026-12-24">2026-12-24</time>
+      </div>
+    </header>
+
+    <post-series-box slug="classical-leader-election"></post-series-box>
+
+    <details class="toc-mobile">
+      <summary>Contents</summary>
+      <nav aria-label="Table of contents">
+        <ul class="toc-list">
+          <li class="toc-item toc-level-2">
+            <a href="#problem-formulation-and-model">Problem Formulation and Model</a>
+          </li>
+          <li class="toc-item toc-level-2">
+            <a href="#the-candidate-referee-algorithm">The Candidate–Referee Algorithm</a>
+          </li>
+          <li class="toc-item toc-level-2">
+            <a href="#correctness-and-complexity-analysis">Correctness and Complexity Analysis</a>
+          </li>
+          <li class="toc-item toc-level-2">
+            <a href="#simulating-the-protocol-in-python">Simulating the Protocol in Python</a>
+          </li>
+        </ul>
+      </nav>
+    </details>
+
+    <div class="prose">
+      <p>Leader election is one of the foundational symmetry-breaking primitives in distributed computing: given a network of \(n\) processors, the nodes must coordinate so that exactly one node is designated as the leader. For decades, folklore held that any non-trivial leader election protocol requires at least \(\Omega(n)\) messages—after all, if fewer than \(n/2\) edges carry traffic, some nodes never send or receive a single message. Yet in 2013, Kutten, Pandurangan, Peleg, Robinson, and Trehan showed that randomization shatters this linear barrier in complete networks, electing a unique leader in just two synchronous rounds with \(O(\sqrt{n \log^3 n})\) messages.<sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup></p>
+
+<h2 id="problem-formulation-and-model">Problem Formulation and Model <a class="heading-anchor" href="#problem-formulation-and-model" aria-label="Link to Problem Formulation and Model">#</a></h2>
+<p>We consider a synchronous \(n\)-node complete network \(K_n = (V, E)\) in the \(\mathsf{CONGEST}\) message-passing model: computation proceeds in lockstep rounds, and in each round every node \(u \in V\) may send a distinct \(O(\log n)\)-bit message to any subset of its neighbors. Nodes know \(n\) (or a constant-factor upper bound on \(n\)) and have access to private random coins.</p>
+
+<aside class="callout callout-definition"><div class="callout-title"><span class="callout-label">Definition</span> <span class="callout-name">(Implicit vs. Explicit Leader Election)</span></div><div class="callout-body">
+<p>Each node \(u \in V\) initializes a local state variable \(\text{state}_u \in \{\bot, \texttt{ELECTED}, \texttt{NON-ELECTED}\}\).</p>
+<ul>
+<li><strong>Implicit leader election</strong> requires that upon termination, every node \(u \in V\) has set \(\text{state}_u \in \{\texttt{ELECTED}, \texttt{NON-ELECTED}\}\) and there exists a <em>unique</em> node \(u^* \in V\) with \(\text{state}_{u^*} = \texttt{ELECTED}\).</li>
+<li><strong>Explicit leader election</strong> additionally requires every node \(u \in V\) to output the identifier of \(u^*\).</li>
+</ul>
+<p>Explicit election trivially requires \(\Omega(n)\) messages so that all \(n - 1\) non-leaders can learn \(u^*\). Implicit election imposes no such broadcast requirement, opening the door to sublinear message complexity—most nodes can simply remain silent.</p>
+</div></aside>
+
+<p>The table below contrasts the classical deterministic bounds with the randomized KPPRT bounds on \(K_n\):</p>
+
+<table>
+<thead>
+<tr>
+<th>Setting on \(K_n\)</th>
+<th>Message Complexity</th>
+<th>Round Complexity</th>
+<th>Guarantee</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deterministic (general / \(K_n\))</td>
+<td>\(\Omega(n \log n)\) / \(\Omega(n)\)</td>
+<td>\(O(1)\)–\(O(\log n)\)</td>
+<td>Worst-case exact</td>
+</tr>
+<tr>
+<td>Randomized Implicit (KPPRT)</td>
+<td>\(O(\sqrt{n \log^3 n})\)</td>
+<td>\(2\) rounds</td>
+<td>With high probability (\(1 - O(n^{-1})\))</td>
+</tr>
+<tr>
+<td>Randomized Implicit Lower Bound</td>
+<td>\(\Omega(\sqrt{n})\)</td>
+<td>Any</td>
+<td>Success probability \(&gt; 1/e\)</td>
+</tr>
+<tr>
+<td>Randomized Explicit (KPPRT + broadcast)</td>
+<td>\(O(n)\)</td>
+<td>\(3\) rounds</td>
+<td>With high probability</td>
+</tr>
+</tbody>
+</table>
+
+<h2 id="the-candidate-referee-algorithm">The Candidate–Referee Algorithm <a class="heading-anchor" href="#the-candidate-referee-algorithm" aria-label="Link to The Candidate–Referee Algorithm">#</a></h2>
+<p>How can \(n\) nodes agree on a single winner when almost none of them communicate? The key insight is a <strong>birthday-paradox quorum</strong>. Rather than having all \(n\) nodes compete, we first thin the field by self-nomination to a tiny pool of \(k = \Theta(\log n)\) <em>candidates</em>. Each candidate then queries a random sample of \(q = \Theta(\sqrt{n \log n})\) <em>referees</em> across \(V\). By the birthday paradox, any two independent samples of size \(\Theta(\sqrt{n \log n})\) from an \(n\)-element set overlap with overwhelmingly high probability. A shared referee acts as a tie-breaker: it compares the candidates it sees and eliminates all but the highest-ranked one.</p>
+
+<p>Specifically, the two-round <strong>Candidate–Referee</strong> protocol executes as follows at every node \(u \in V\):</p>
+<ol>
+<li><strong>Round 1 (Nomination &amp; Probing):</strong>
+  <ul>
+    <li>Node \(u\) independently becomes a <em>candidate</em> with probability \(p = \frac{3 \ln n}{n}\).</li>
+    <li>If \(u\) does not become a candidate, it immediately sets \(\text{state}_u \gets \texttt{NON-ELECTED}\) (though it still listens and replies if contacted as a referee).</li>
+    <li>If \(u\) becomes a candidate, it draws a random rank \(r(u) \in \{1, 2, \dots, n^4\}\) uniformly at random,<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup> samples a subset \(R(u) \subseteq V\) of \(q = \lceil 2\sqrt{n \ln n} \rceil\) referees uniformly without replacement, and sends \(\langle \text{CANDIDATE}, r(u) \rangle\) to every \(w \in R(u)\).</li>
+  </ul>
+</li>
+<li><strong>Round 2 (Referee Verdict &amp; Decision):</strong>
+  <ul>
+    <li>Each node \(w \in V\) that received at least one \(\text{CANDIDATE}\) message computes \(r_{\max}(w) = \max \{ r(u) : w \in R(u) \}\). For every candidate \(u\) that contacted \(w\), \(w\) replies \(\texttt{WIN}\) if \(r(u) = r_{\max}(w)\) and \(\texttt{LOSE}\) if \(r(u) &lt; r_{\max}(w)\).</li>
+    <li>Each candidate \(u\) checks the \(q\) replies from \(R(u)\): if <em>every</em> referee \(w \in R(u)\) replied \(\texttt{WIN}\), then \(u\) sets \(\text{state}_u \gets \texttt{ELECTED}\); otherwise \(u\) sets \(\text{state}_u \gets \texttt{NON-ELECTED}\).</li>
+  </ul>
+</li>
+</ol>
+
+<figure class="diagram">
+  <svg viewBox="0 0 640 240" width="640" height="240" role="img" aria-label="Candidate-Referee protocol diagram showing two candidates sharing a referee">
+    <g stroke="currentColor" stroke-width="1.5" fill="none">
+      <!-- Candidate set box -->
+      <rect x="24" y="26" width="160" height="186" rx="8" stroke-dasharray="4 4"/>
+      <!-- Referee pool box -->
+      <rect x="406" y="26" width="210" height="186" rx="8" stroke-dasharray="4 4"/>
+      <!-- Candidate nodes -->
+      <circle cx="104" cy="76" r="18" fill="var(--bg-elevated)"/>
+      <circle cx="104" cy="162" r="18" fill="var(--bg-elevated)"/>
+      <!-- Referee nodes -->
+      <circle cx="511" cy="58" r="15" fill="var(--bg-elevated)"/>
+      <circle cx="511" cy="119" r="18" fill="var(--bg-elevated)" stroke-width="2.4"/>
+      <circle cx="511" cy="180" r="15" fill="var(--bg-elevated)"/>
+      <!-- Probe arrows Round 1 (solid) -->
+      <line x1="122" y1="71" x2="494" y2="58"/>
+      <line x1="122" y1="80" x2="491" y2="114"/>
+      <line x1="122" y1="157" x2="491" y2="124"/>
+      <line x1="122" y1="166" x2="494" y2="180"/>
+      <!-- Verdict arrows Round 2 (dashed) -->
+      <path d="M 492 108 Q 308 74 123 73" stroke-dasharray="5 3"/>
+      <path d="M 492 130 Q 308 164 123 165" stroke-dasharray="5 3"/>
+    </g>
+    <g fill="currentColor" font-family="ui-monospace, monospace" font-size="12">
+      <text x="104" y="18" text-anchor="middle" font-size="11">Candidates C (|C| = O(log n))</text>
+      <text x="511" y="18" text-anchor="middle" font-size="11">Referees in V (q = O(√(n log n)) each)</text>
+      <text x="104" y="80" text-anchor="middle">u₁</text>
+      <text x="104" y="108" text-anchor="middle" font-size="11">rank r(u₁) = 94</text>
+      <text x="104" y="166" text-anchor="middle">u₂</text>
+      <text x="104" y="194" text-anchor="middle" font-size="11">rank r(u₂) = 31</text>
+      <text x="511" y="62" text-anchor="middle">w₁</text>
+      <text x="511" y="123" text-anchor="middle" font-weight="bold">w*</text>
+      <text x="511" y="184" text-anchor="middle">w₂</text>
+      <text x="540" y="123" font-size="11">R(u₁) ∩ R(u₂)</text>
+      <text x="308" y="62" text-anchor="middle" font-size="11">r(u₁) → w* → WIN</text>
+      <text x="308" y="178" text-anchor="middle" font-size="11">r(u₂) → w* → LOSE</text>
+    </g>
+  </svg>
+  <figcaption>Candidate–Referee intersection: \(u_1\) and \(u_2\) each sample \(q = \lceil 2\sqrt{n \ln n} \rceil\) referees. With high probability they share at least one referee \(w^*\), which sends \(\texttt{WIN}\) to the higher-ranked candidate \(u_1\) and \(\texttt{LOSE}\) to \(u_2\).</figcaption>
+</figure>
+
+<h2 id="correctness-and-complexity-analysis">Correctness and Complexity Analysis <a class="heading-anchor" href="#correctness-and-complexity-analysis" aria-label="Link to Correctness and Complexity Analysis">#</a></h2>
+<aside class="callout callout-theorem"><div class="callout-title"><span class="callout-label">Theorem</span> <span class="callout-name">(Sublinear Randomized Leader Election on \(K_n\))</span></div><div class="callout-body">
+<p>For sufficiently large \(n\), the two-round Candidate–Referee protocol elects a unique leader in \(K_n\) and uses at most \(O(\sqrt{n \log^3 n})\) messages of size \(O(\log n)\) bits, with probability at least \(1 - O(n^{-1})\).</p>
+</div></aside>
+
+<aside class="callout callout-proof"><div class="callout-title"><span class="callout-label">Proof</span></div><div class="callout-body">
+<p>Let \(C \subseteq V\) be the random set of candidates and \(k = \abs{C}\). We bound the four bad events whose complement guarantees both correctness and the message bound:</p>
+<ol>
+<li><strong>Non-empty, logarithmic candidate pool (\(1 \le k \le 6 \ln n\)):</strong> The expected number of candidates is \(\mu = \E[k] = n p = 3 \ln n\). The probability of zero candidates is
+<div class="math math-display">\[\Pr[k = 0] = \left(1 - \frac{3 \ln n}{n}\right)^n \le e^{-3 \ln n} = n^{-3}.\]</div>
+By the multiplicative Chernoff bound \(\Pr[k \ge (1+\delta)\mu] \le e^{-\delta^2 \mu / (2+\delta)}\) with \(\delta = 1\),
+<div class="math math-display">\[\Pr[k \ge 6 \ln n] \le e^{-\mu / 3} = e^{-\ln n} = n^{-1}.\]</div>
+</li>
+<li><strong>Distinct candidate ranks:</strong> Conditioned on \(k \le 6 \ln n\), there are \(\binom{k}{2}\) pairs of candidates. Since each rank is uniform in \(\{1, \dots, n^4\}\), a union bound gives
+<div class="math math-display">\[\Pr[\exists\, u \ne v \in C : r(u) = r(v)] \le \binom{k}{2} \frac{1}{n^4} = O\!\left(\frac{\log^2 n}{n^4}\right).\]</div>
+</li>
+<li><strong>Pairwise referee intersection:</strong> Fix any two distinct candidates \(u, v \in C\). Because \(R(u)\) and \(R(v)\) are independent \(q\)-subsets of \(V\) with \(q = \lceil 2\sqrt{n \ln n} \rceil\),
+<div class="math math-display">\[\Pr[R(u) \cap R(v) = \emptyset] = \prod_{i=0}^{q-1} \left(1 - \frac{q}{n - i}\right) \le \left(1 - \frac{q}{n}\right)^q \le e^{-q^2 / n} \le e^{-4 \ln n} = n^{-4}.\]</div>
+Taking a union bound over all \(\binom{k}{2}\) pairs in \(C\) yields failure probability \(O(\log^2 n / n^4)\).</li>
+<li><strong>Uniqueness and message complexity:</strong> When all three good events hold, there is a unique candidate \(u^* = \arg\max_{u \in C} r(u)\). Every referee \(w \in R(u^*)\) sees \(r(u^*)\) as its maximum and replies \(\texttt{WIN}\), so \(u^*\) enters \(\texttt{ELECTED}\). Conversely, every other candidate \(v \in C \setminus \{u^*\}\) shares at least one referee \(w \in R(v) \cap R(u^*)\) with \(u^*\), receives \(\texttt{LOSE}\) from \(w\), and enters \(\texttt{NON-ELECTED}\). Across both rounds, each of the \(k\) candidates sends \(q\) probes and receives \(q\) replies, for a total of
+<div class="math math-display">\[2 k q \le 2 (6 \ln n) \lceil 2\sqrt{n \ln n} \rceil = O\!\left(\sqrt{n \log^3 n}\right)\]</div>
+messages, with total failure probability \(n^{-1} + n^{-3} + O(\log^2 n / n^4) = O(n^{-1})\).</li>
+</ol>
+</div></aside>
+
+<aside class="callout callout-remark"><div class="callout-title"><span class="callout-label">Remark</span> <span class="callout-name">(Lower Bound, Explicit Election, and General Graphs)</span></div><div class="callout-body">
+<ul>
+<li><strong>Near-optimality (\(\Omega(\sqrt{n})\) lower bound):</strong> Kutten et al. also proved that any randomized implicit leader election algorithm on \(K_n\) succeeding with constant probability strictly greater than \(1/e\) must send \(\Omega(\sqrt{n})\) messages in expectation. Intuitively, if nodes send \(o(\sqrt{n})\) messages, two independent candidate components are unlikely to intersect, creating a constant-probability risk of electing multiple leaders or none.</li>
+<li><strong>Explicit election in \(3\) rounds:</strong> Appending a single round in which the unique elected leader \(u^*\) broadcasts its identifier to all \(n - 1\) neighbors solves explicit leader election in \(3\) rounds and \(O(n)\) messages—asymptotically optimal.</li>
+<li><strong>General connected graphs:</strong> For an arbitrary connected non-bipartite graph \(G\) with random-walk mixing time \(\tau(G)\), replacing direct referee probes with \(\tau(G)\)-step random walks yields an implicit leader election algorithm running in \(O(\tau(G))\) rounds and \(O(\tau(G)\sqrt{n \log^3 n})\) messages—sublinear whenever \(\tau(G) = o(\sqrt{n} / \log^{3/2} n)\), such as on expanders and hypercubes.</li>
+</ul>
+</div></aside>
+
+<h2 id="simulating-the-protocol-in-python">Simulating the Protocol in Python <a class="heading-anchor" href="#simulating-the-protocol-in-python" aria-label="Link to Simulating the Protocol in Python">#</a></h2>
+<p>The script below simulates the two-round Candidate–Referee protocol across several network sizes \(n\), checking that a unique leader is elected and comparing the empirical message count against \(\sqrt{n \ln^3 n}\):</p>
+<pre><code class="language-python"><div class="code-block" data-lang="python"><div class="code-header"><span class="code-lang">python</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">math</span>
+<span class="kn">import</span> <span class="nn">random</span>
+<span class="kn">from</span> <span class="nn">collections</span> <span class="kn">import</span> <span class="n">defaultdict</span>
+
+<span class="k">def</span> <span class="nf">simulate_leader_election</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">rng</span><span class="p">:</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span><span class="p">))</span> <span class="o">/</span> <span class="n">n</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span><span class="p">)))</span>
+
+    <span class="c1"># Round 1: self-nomination, rank draw, and referee sampling</span>
+    <span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span><span class="n">u</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">if</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">p</span><span class="p">]</span>
+    <span class="n">ranks</span> <span class="o">=</span> <span class="p">{</span><span class="n">u</span><span class="p">:</span> <span class="n">rng</span><span class="o">.</span><span class="n">randrange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="o">**</span><span class="mi">4</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">}</span>
+    <span class="n">referees</span> <span class="o">=</span> <span class="p">{</span><span class="n">u</span><span class="p">:</span> <span class="n">rng</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">q</span><span class="p">)</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">}</span>
+
+    <span class="n">inbox</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">messages</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">referees</span><span class="p">[</span><span class="n">u</span><span class="p">]:</span>
+            <span class="n">inbox</span><span class="p">[</span><span class="n">w</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">u</span><span class="p">,</span> <span class="n">ranks</span><span class="p">[</span><span class="n">u</span><span class="p">]))</span>
+            <span class="n">messages</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="c1"># Round 2: referees reply WIN/LOSE; candidates decide</span>
+    <span class="n">all_win</span> <span class="o">=</span> <span class="p">{</span><span class="n">u</span><span class="p">:</span> <span class="kc">True</span> <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">candidates</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">received</span> <span class="ow">in</span> <span class="n">inbox</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">r_max</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">r</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">received</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">received</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">r</span> <span class="o">&lt;</span> <span class="n">r_max</span><span class="p">:</span>
+                <span class="n">all_win</span><span class="p">[</span><span class="n">u</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="n">messages</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="n">elected</span> <span class="o">=</span> <span class="p">[</span><span class="n">u</span> <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">won</span> <span class="ow">in</span> <span class="n">all_win</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">won</span><span class="p">]</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">elected</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">),</span> <span class="n">messages</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">trials</span> <span class="o">=</span> <span class="mi">20</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">1024</span><span class="p">,</span> <span class="mi">4096</span><span class="p">,</span> <span class="mi">16384</span><span class="p">):</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[</span><span class="n">simulate_leader_election</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">trials</span><span class="p">)]</span>
+    <span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">leaders</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">leaders</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">results</span><span class="p">)</span>
+    <span class="n">avg_msgs</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">m</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">results</span><span class="p">)</span> <span class="o">/</span> <span class="n">trials</span>
+    <span class="n">bound</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">**</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;n=</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">5d</span><span class="si">}</span><span class="s2">: 1 leader in </span><span class="si">{</span><span class="n">trials</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">trials</span><span class="si">}</span><span class="s2"> trials, avg msgs=</span><span class="si">{</span><span class="n">avg_msgs</span><span class="si">:</span><span class="s2">7.1f</span><span class="si">}</span><span class="s2"> (ratio to sqrt(n ln^3 n) = </span><span class="si">{</span><span class="n">avg_msgs</span> <span class="o">/</span> <span class="n">bound</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+</pre></div></div></code></pre>
+
+<hr class="footnotes-sep" />
+<section class="footnotes">
+<ol class="footnotes-list">
+<li id="fn1" class="footnote-item"><p>Shay Kutten, Gopal Pandurangan, David Peleg, Peter Robinson, and Amitabh Trehan, <em>Sublinear Bounds for Randomized Leader Election</em>, ICDCN 2013 / Theoretical Computer Science 561, 134–143, 2015 (arXiv:1210.4822). <a href="#fnref1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn2" class="footnote-item"><p>If nodes already possess unique \(O(\log n)\)-bit identifiers \(\text{ID}(u)\), appending \(\text{ID}(u)\) to the rank \(r(u)\) breaks ties deterministically without changing the message size; in anonymous networks, drawing \(r(u) \in \{1, \dots, n^4\}\) suffices to avoid collisions with high probability. <a href="#fnref2" class="footnote-backref">↩︎</a></p>
+</li>
+</ol>
+</section>
+
+    </div>
+
+    <post-nav slug="classical-leader-election"></post-nav>
+  </article>
+
+  <aside class="toc-sidebar" aria-label="Table of contents">
+    <div class="toc-sticky">
+      <div class="toc-title">On this page</div>
+      <ul class="toc-list">
+        <li class="toc-item toc-level-2">
+          <a href="#problem-formulation-and-model">Problem Formulation and Model</a>
+        </li>
+        <li class="toc-item toc-level-2">
+          <a href="#the-candidate-referee-algorithm">The Candidate–Referee Algorithm</a>
+        </li>
+        <li class="toc-item toc-level-2">
+          <a href="#correctness-and-complexity-analysis">Correctness and Complexity Analysis</a>
+        </li>
+        <li class="toc-item toc-level-2">
+          <a href="#simulating-the-protocol-in-python">Simulating the Protocol in Python</a>
+        </li>
+      </ul>
+    </div>
+  </aside>
+</div>
+  </main>
+
+  <site-footer></site-footer>
+</body>
+</html>

@@ -2,6 +2,33 @@
   "use strict";
 
   // Copy code buttons
+  function showCopied(btn) {
+    btn.textContent = "Copied";
+    setTimeout(function () {
+      btn.textContent = "Copy";
+    }, 1500);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    ta.style.pointerEvents = "none";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
   var copyButtons = document.querySelectorAll(".copy-btn");
   copyButtons.forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -9,15 +36,19 @@
       if (!block) return;
       var codeEl = block.querySelector("pre");
       if (!codeEl) return;
-      var text = codeEl.innerText;
+      var text = codeEl.innerText || codeEl.textContent || "";
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () {
-          btn.textContent = "Copied";
-          setTimeout(function () {
-            btn.textContent = "Copy";
-          }, 1500);
-        });
+        navigator.clipboard.writeText(text).then(
+          function () {
+            showCopied(btn);
+          },
+          function () {
+            if (fallbackCopy(text)) showCopied(btn);
+          }
+        );
+      } else if (fallbackCopy(text)) {
+        showCopied(btn);
       }
     });
   });

@@ -101,8 +101,8 @@
 </thead>
 <tbody>
 <tr>
-<td>Deterministic (general / \(K_n\))</td>
-<td>\(\Omega(n \log n)\) / \(\Omega(n)\)</td>
+<td>Deterministic on \(K_n\) (comparison-based or time-bounded)</td>
+<td>\(\Omega(n \log n)\)</td>
 <td>\(O(1)\)–\(O(\log n)\)</td>
 <td>Worst-case exact</td>
 </tr>
@@ -209,7 +209,7 @@ By the multiplicative Chernoff bound \(\Pr[k \ge (1+\delta)\mu] \le e^{-\delta^2
 Taking a union bound over all \(\binom{k}{2}\) pairs in \(C\) yields failure probability \(O(\log^2 n / n^4)\).</li>
 <li><strong>Uniqueness and message complexity:</strong> When all three good events hold, there is a unique candidate \(u^* = \arg\max_{u \in C} r(u)\). Every referee \(w \in R(u^*)\) sees \(r(u^*)\) as its maximum and replies \(\texttt{WIN}\), so \(u^*\) enters \(\texttt{ELECTED}\). Conversely, every other candidate \(v \in C \setminus \{u^*\}\) shares at least one referee \(w \in R(v) \cap R(u^*)\) with \(u^*\), receives \(\texttt{LOSE}\) from \(w\), and enters \(\texttt{NON-ELECTED}\). Across both rounds, each of the \(k\) candidates sends \(q\) probes and receives \(q\) replies, for a total of
 <div class="math math-display">\[2 k q \le 2 (6 \ln n) \lceil 2\sqrt{n \ln n} \rceil = O\!\left(\sqrt{n \log^3 n}\right)\]</div>
-messages, with total failure probability \(n^{-1} + n^{-3} + O(\log^2 n / n^4) = O(n^{-1})\).</li>
+messages, with total failure probability \(n^{-1} + n^{-3} + O(\log^2 n / n^4) = O(n^{-1})\). The dominant \(n^{-1}\) term only bounds the event \(k \ge 6 \ln n\), which inflates the message count but not correctness: a unique leader is elected with probability \(1 - O(n^{-3})\). (Referee samples may include the candidate itself or other candidates; the argument only uses that the samples are independent and uniform.)</li>
 </ol>
 </div></aside>
 
@@ -217,7 +217,7 @@ messages, with total failure probability \(n^{-1} + n^{-3} + O(\log^2 n / n^4) =
 <ul>
 <li><strong>Near-optimality (\(\Omega(\sqrt{n})\) lower bound):</strong> Kutten et al. also proved that any randomized implicit leader election algorithm on \(K_n\) succeeding with constant probability strictly greater than \(1/e\) must send \(\Omega(\sqrt{n})\) messages in expectation. Intuitively, if nodes send \(o(\sqrt{n})\) messages, two independent candidate components are unlikely to intersect, creating a constant-probability risk of electing multiple leaders or none.</li>
 <li><strong>Explicit election in \(3\) rounds:</strong> Appending a single round in which the unique elected leader \(u^*\) broadcasts its identifier to all \(n - 1\) neighbors solves explicit leader election in \(3\) rounds and \(O(n)\) messages—asymptotically optimal.</li>
-<li><strong>General connected graphs:</strong> For an arbitrary connected non-bipartite graph \(G\) with random-walk mixing time \(\tau(G)\), replacing direct referee probes with \(\tau(G)\)-step random walks yields an implicit leader election algorithm running in \(O(\tau(G))\) rounds and \(O(\tau(G)\sqrt{n \log^3 n})\) messages—sublinear whenever \(\tau(G) = o(\sqrt{n} / \log^{3/2} n)\), such as on expanders and hypercubes.</li>
+<li><strong>General connected graphs:</strong> For an arbitrary connected non-bipartite graph \(G\) with random-walk mixing time \(\tau(G)\), replacing direct referee probes with \(\tau(G)\)-step random walks yields an implicit leader election algorithm running in \(O(\tau(G))\) rounds and \(O(\tau(G)\sqrt{n \log^3 n})\) messages—sublinear whenever \(\tau(G) = o(\sqrt{n} / \log^{3/2} n)\), such as on expanders and (using a lazy random walk, since they are bipartite) hypercubes.</li>
 </ul>
 </div></aside>
 

@@ -74,7 +74,7 @@
     </details>
 
     <div class="prose">
-      <p>In the <a href="/posts/classical-leader-election/">previous note</a>, we saw how the Kutten–Pandurangan–Peleg–Robinson–Trehan (KPPRT) Candidate–Referee protocol elects a unique leader in \(2\) synchronous rounds using \(O(\sqrt{n \log^3 n})\) messages.<sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup> At first glance, that bound looks impossible: classical deterministic leader election on a complete network requires \(\Omega(n \log n)\) messages, and even telling every node who won takes \(\Omega(n)\) messages. Sublinear message complexity is not a mathematical trick—it is a direct consequence of the exact distributed computing model. Here we dissect the six model assumptions that make \(O(\sqrt{n \log^3 n})\) achievable and examine what breaks when any one of them is relaxed.</p>
+      <p>In the <a href="/posts/classical-leader-election/">previous note</a>, we saw how the Kutten–Pandurangan–Peleg–Robinson–Trehan (KPPRT) Candidate–Referee protocol elects a unique leader in \(2\) synchronous rounds using \(O(\sqrt{n \log^3 n})\) messages.<sup class="footnote-ref"><a href="#fn1" id="fnref1">[1]</a></sup> At first glance, that bound looks impossible: classical deterministic leader election on a complete network requires \(\Omega(n \log n)\) messages (for comparison-based or time-bounded algorithms), and even telling every node who won takes \(\Omega(n)\) messages. Sublinear message complexity is not a mathematical trick—it is a direct consequence of the exact distributed computing model. Here we dissect the six model assumptions that make \(O(\sqrt{n \log^3 n})\) achievable and examine what breaks when any one of them is relaxed.</p>
 
 <h2 id="why-the-model-matters">Why the Model Matters <a class="heading-anchor" href="#why-the-model-matters" aria-label="Link to Why the Model Matters">#</a></h2>
 <p>In distributed algorithms, message complexity is extraordinarily sensitive to the communication and termination rules. If a protocol must inform every node of the leader's identity, or if nodes must wake up asynchronously without a shared clock, linear or super-linear communication is unavoidable. Conversely, when nodes can rely on <em>silence</em> as a valid state and use <em>point-to-point</em> sampling over a dense topology, only a vanishing fraction of the network ever needs to transmit a packet.</p>
@@ -95,8 +95,8 @@
 <p>Each pillar plays a specific structural role in keeping traffic sublinear:</p>
 <ul>
 <li><strong>Why \(\mathsf{KT}_0\) complete ports suffice:</strong> Because every node is directly connected to all \(n - 1\) others, sampling \(q\) distinct ports uniformly at random selects \(q\) distinct nodes in \(K_n\) in a single hop—no routing tables, flooding, or neighbor IDs are needed. Even in an anonymous network, drawing a random \(O(\log n)\)-bit rank breaks ties with high probability.</li>
-<li><strong>Why point-to-point beats broadcast:</strong> In a radio or shared-medium broadcast model, a single transmission reaches (and charges) all neighbors. In point-to-point \(\mathsf{CONGEST}\), a candidate that probes \(q\) ports pays only \(q\) messages, leaving the remaining \(n - 1 - q\) incident edges completely silent.</li>
-<li><strong>Why simultaneous wake-up enables silence:</strong> When all nodes start Round \(1\) together, a node that does not self-nominate can immediately enter \(\texttt{NON-ELECTED}\) and stay quiet unless contacted as a referee. Without a shared round clock, a silent node could not distinguish "I was not elected" from "the protocol has not started yet."</li>
+<li><strong>Why point-to-point beats broadcast:</strong> In a radio or shared-medium broadcast model, a single transmission reaches all neighbors—and, under the per-receiver accounting used here, is charged once per neighbor. In point-to-point \(\mathsf{CONGEST}\), a candidate that probes \(q\) ports pays only \(q\) messages, leaving the remaining \(n - 1 - q\) incident edges completely silent.</li>
+<li><strong>Why simultaneous wake-up enables silence:</strong> When all nodes start Round \(1\) together, a node that does not self-nominate can immediately enter \(\texttt{NON-ELECTED}\) and stay quiet unless contacted as a referee. Without simultaneous wake-up, an awake node cannot tell which other nodes are awake and participating; an adversary that wakes only a few nodes can leave no candidate among them, so silence no longer certifies anything and nodes must actively contact others.</li>
 </ul>
 
 <figure class="diagram">
@@ -145,12 +145,12 @@
 
 <h2 id="how-the-model-yields-sqrt-n-log3-n">How the Model Yields \(O(\sqrt{n \log^3 n})\) <a class="heading-anchor" href="#how-the-model-yields-sqrt-n-log3-n" aria-label="Link to How the Model Yields O(sqrt(n log^3 n))">#</a></h2>
 <aside class="callout callout-theorem"><div class="callout-title"><span class="callout-label">Theorem</span> <span class="callout-name">(Factorization of the Sublinear Bound)</span></div><div class="callout-body">
-<p>In the synchronous point-to-point \(\mathsf{CONGEST}\) complete-network model with implicit termination, achieving \(1 - O(n^{-1})\) success probability via candidate–referee intersection forces \(\Theta(\log n)\) candidates and \(\Theta(\sqrt{n \log n})\) referees per candidate, yielding total message complexity
+<p>In the synchronous point-to-point \(\mathsf{CONGEST}\) complete-network model with implicit termination, achieving \(1 - O(n^{-1})\) success probability via candidate–referee intersection is achieved with \(\Theta(\log n)\) candidates and \(\Theta(\sqrt{n \log n})\) referees per candidate, yielding total message complexity
 <div class="math math-display">\[M = \Theta(k \cdot q) = \Theta(\log n) \cdot \Theta\!\left(\sqrt{n \log n}\right) = O\!\left(\sqrt{n \log^3 n}\right).\]</div></p>
 </div></aside>
 
 <aside class="callout callout-proof"><div class="callout-title"><span class="callout-label">Proof</span></div><div class="callout-body">
-<p>Each of the three \(\log n\) factors inside \(\sqrt{n \log^3 n} = \sqrt{n} \cdot (\log n)^{3/2}\) comes directly from a model requirement:</p>
+<p>The \((\log n)^{3/2}\) overhead in \(\sqrt{n \log^3 n} = \sqrt{n} \cdot (\log n)^{3/2}\) splits into one full and one half \(\log n\) factor, each traceable to a model requirement:</p>
 <ol>
 <li><strong>One \(\log n\) factor from candidate survival (\(k = \Theta(\log n)\)):</strong> With private randomness and no prior coordination, each node nominates itself independently with probability \(p\). To ensure \(\Pr[k = 0] = (1 - p)^n \le n^{-c}\) for constant \(c \ge 1\), we need \(n p \ge c \ln n\), giving \(k = \Theta(\log n)\) candidates with high probability.</li>
 <li><strong>Half a \(\log n\) factor from birthday-paradox overlap (\(q = \Theta(\sqrt{n \log n})\)):</strong> Any two candidates \(u, v\) sample \(q\) ports independently in \(K_n\). Their referee sets miss each other with probability at most \((1 - q/n)^q \le e^{-q^2/n}\). Taking a union bound over \(\binom{k}{2} = O(\log^2 n)\) pairs requires \(q^2 / n = \Theta(\log n)\), hence \(q = \Theta(\sqrt{n \log n})\).</li>
@@ -180,8 +180,8 @@
 <tr>
 <td>Randomized \(\to\) Deterministic</td>
 <td>Worst-case exact on \(K_n\) (\(\mathsf{KT}_0\))</td>
-<td>\(\Omega(n \log n)\)</td>
-<td>Deterministic symmetry breaking requires probing \(\Omega(\log n)\) ports across \(\Omega(n)\) nodes<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup></td>
+<td>\(\Omega(n \log n)\) (comparison-based or time-bounded)</td>
+<td>Classical lower bounds for deterministic election on complete networks; with integer IDs and unbounded time, \(O(n)\) messages is possible<sup class="footnote-ref"><a href="#fn2" id="fnref2">[2]</a></sup></td>
 </tr>
 <tr>
 <td>Complete \(K_n\) \(\to\) General graph \(G\)</td>
@@ -192,14 +192,14 @@
 <tr>
 <td>Point-to-point \(\to\) Broadcast</td>
 <td>Shared broadcast channel</td>
-<td>\(\Omega(n)\) per speaker</td>
-<td>Every transmission charges all \(n - 1\) incident neighbors</td>
+<td>\(\Omega(n)\) per speaker (per-receiver accounting)</td>
+<td>Every transmission is charged to all \(n - 1\) incident neighbors; models that charge one message per broadcast behave differently</td>
 </tr>
 <tr>
 <td>Simultaneous \(\to\) Asynchronous wake-up</td>
 <td>Adversarial wake-up times</td>
-<td>\(\Omega(n)\)</td>
-<td>Silent nodes cannot distinguish non-nomination from delayed start</td>
+<td>Not covered by the \(O(\sqrt{n \log^3 n})\) analysis</td>
+<td>Awake nodes cannot tell which others are awake, so silence no longer certifies participation</td>
 </tr>
 <tr>
 <td>Known \(n\) \(\to\) Unknown \(n\)</td>
@@ -211,7 +211,7 @@
 </table>
 
 <aside class="callout callout-remark"><div class="callout-title"><span class="callout-label">Remark</span> <span class="callout-name">(Tightness Within This Model)</span></div><div class="callout-body">
-<p>Kutten et al. also proved an \(\Omega(\sqrt{n})\) expected message lower bound for <em>any</em> randomized implicit leader election algorithm in this exact synchronous \(\mathsf{CONGEST}\) complete-network model that succeeds with constant probability strictly greater than \(1/e\). Thus, the model itself pins the optimal message complexity to \(\tilde{\Theta}(\sqrt{n})\)—the \(\sqrt{n}\) barrier is intrinsic to birthday-paradox symmetry breaking, while the \(\log^{3/2} n\) factor is the price of boosting success probability from constant to \(1 - O(n^{-1})\).</p>
+<p>Kutten et al. also proved an \(\Omega(\sqrt{n})\) expected message lower bound for <em>any</em> randomized implicit leader election algorithm in this exact synchronous \(\mathsf{CONGEST}\) complete-network model that succeeds with constant probability strictly greater than \(1/e\). Thus, the model itself pins the optimal message complexity to \(\tilde{\Theta}(\sqrt{n})\)—the \(\sqrt{n}\) barrier is intrinsic to birthday-paradox symmetry breaking, while the \(\log^{3/2} n\) factor is what this particular algorithm pays to boost success probability from constant to \(1 - O(n^{-1})\); the lower bound does not settle whether that factor is necessary.</p>
 </div></aside>
 
 <hr class="footnotes-sep" />

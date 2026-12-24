@@ -127,7 +127,7 @@ locally to her qubit \(A\) alone (applying \(X\) if \(m_2 = 1\), followed by \(Z
 <td><code>SL, SL</code></td>
 <td><code>11</code></td>
 <td>\(ZX = iY\)</td>
-<td>\(-\ket{\Psi^-} = \frac{1}{\sqrt{2}}(\ket{01} - \ket{10})\)</td>
+<td>\(\ket{\Psi^-} = \frac{1}{\sqrt{2}}(\ket{01} - \ket{10})\)</td>
 </tr>
 </tbody>
 </table>
@@ -207,7 +207,7 @@ Finally, applying \(H\) to the first qubit transforms \(\frac{1}{\sqrt{2}}\sum_y
 </div></aside>
 
 <aside class="callout callout-remark"><div class="callout-title"><span class="callout-label">Remark</span> <span class="callout-name">(Why No-Signaling and Holevo's Bound Still Hold)</span></div><div class="callout-body">
-<p>Before Bob receives qubit \(A\), tracing out Alice's half from any of the four Bell states gives \(\rho_B = \Tr_A(\ketbra{\psi}{\psi}) = I/2\). Bob sees a uniformly random bit regardless of who won either match, so no faster-than-light signaling occurs. Moreover, Holevo's bound is respected over the full protocol because two qubits were exchanged in total: one beforehand to establish \(\ket{\Phi^+}\), and one after the matches.</p>
+<p>Before Bob receives qubit \(A\), tracing out Alice's half from any of the four Bell states \(\ket{\beta}\) gives \(\rho_B = \Tr_A(\ketbra{\beta}{\beta}) = I/2\). Bob sees a uniformly random bit regardless of who won either match, so no faster-than-light signaling occurs. Moreover, Holevo's bound is respected: Bob ends up holding two qubits, from which at most \(2\) classical bits can be extracted, and one of those qubits had to be distributed to him beforehand to establish \(\ket{\Phi^+}\).</p>
 </div></aside>
 
 <h2 id="verifying-the-protocol-in-python">Verifying the Protocol in Python <a class="heading-anchor" href="#verifying-the-protocol-in-python" aria-label="Link to Verifying the Protocol in Python">#</a></h2>

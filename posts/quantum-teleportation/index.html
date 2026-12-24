@@ -152,9 +152,9 @@
 Consequently, for every measurement outcome \((m_1, m_2)\), Bob recovers \((Z^{m_1} X^{m_2})(X^{m_2} Z^{m_1})\ket{\psi} = \ket{\psi}\) with probability \(1\).</p>
 </div></aside>
 <aside class="callout callout-proof"><div class="callout-title"><span class="callout-label">Proof</span></div><div class="callout-body">
-<p>Because \(X^2 = Z^2 = I\), applying Bob's correction \(Z^{m_1} X^{m_2}\) in order (\(X^{m_2}\) first, then \(Z^{m_1}\)) cancels Alice's induced Pauli frame cleanly:
+<p>The decomposition is exactly the regrouping of \(\ket{\Psi_2}\) by the values of qubits \(1, 2\) derived in Step 2. Because \(X^2 = Z^2 = I\), applying Bob's correction \(Z^{m_1} X^{m_2}\) in order (\(X^{m_2}\) first, then \(Z^{m_1}\)) cancels Alice's induced Pauli frame cleanly:
 <div class="math math-display">\[(Z^{m_1} X^{m_2})(X^{m_2} Z^{m_1})\ket{\psi} = Z^{m_1} (X^{m_2} X^{m_2}) Z^{m_1}\ket{\psi} = Z^{m_1} Z^{m_1}\ket{\psi} = \ket{\psi}.\]</div>
-Notice that on branch \((1, 1)\), applying \(Z\) before \(X\) would introduce an observable relative sign mismatch unless corrected in reverse order: \((ZX)(XZ) = Z(X^2)Z = Z^2 = I\) directly, with global phase \(+1\).</p>
+The order of Bob's two corrections matters only up to a global phase: on branch \((1, 1)\), applying \(Z\) first and then \(X\) gives \((XZ)(XZ) = -I\), which multiplies \(\ket{\psi}\) by an unobservable global phase \(-1\).</p>
 </div></aside>
 
 <h2 id="quantum-circuit">Quantum Circuit <a class="heading-anchor" href="#quantum-circuit" aria-label="Link to Quantum Circuit">#</a></h2>

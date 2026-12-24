@@ -137,7 +137,7 @@
       <text x="472" y="188">s2</text>
     </g>
   </svg>
-  <figcaption>Syndrome extraction circuit measuring $Z_1 Z_2$ into ancilla $a_1$ and $Z_2 Z_3$ into ancilla $a_2$.</figcaption>
+  <figcaption>Syndrome extraction circuit measuring \(Z_1 Z_2\) into ancilla \(a_1\) and \(Z_2 Z_3\) into ancilla \(a_2\).</figcaption>
 </figure>
 <h2 id="why-errors-remain-detectable">Why Errors Remain Detectable <a class="heading-anchor" href="#why-errors-remain-detectable" aria-label="Link to Why Errors Remain Detectable">#</a></h2>
 <aside class="callout callout-theorem"><div class="callout-title"><span class="callout-label">Theorem</span> <span class="callout-name">(Syndrome Anticommutation)</span></div><div class="callout-body">
@@ -166,7 +166,7 @@ Hence measuring <span class="math math-inline">\(g_k\)</span> yields outcome <sp
 <ol class="footnotes-list">
 <li id="fn1" class="footnote-item"><p>Equivalently, each ancilla undergoes <span class="math math-inline">\(H \to \text{Controlled-}g_k \to H\)</span> before computational-basis measurement; for <span class="math math-inline">\(Z\)</span>-type checks this reduces to CNOTs targeting the ancilla. <a href="#fnref1" class="footnote-backref">↩︎</a></p>
 </li>
-<li id="fn2" class="footnote-item"><p>This simple code corrects single <span class="math math-inline">\(X\)</span> errors only; protecting against both <span class="math math-inline">\(X\)</span> and <span class="math math-inline">\(Z\)</span> errors requires at least <span class="math math-inline">\(5\)</span> physical qubits or CSS constructions like the <span class="math math-inline">\(7\)</span>-qubit Steane code. <a href="#fnref2" class="footnote-backref">↩︎</a></p>
+<li id="fn2" class="footnote-item"><p>This simple code corrects single <span class="math math-inline">\(X\)</span> errors only; protecting against both <span class="math math-inline">\(X\)</span> and <span class="math math-inline">\(Z\)</span> errors (indeed, an arbitrary single-qubit error) requires at least <span class="math math-inline">\(5\)</span> physical qubits, as in the <span class="math math-inline">\([[5,1,3]]\)</span> code; CSS examples include the Steane <span class="math math-inline">\([[7,1,3]]\)</span> and Shor <span class="math math-inline">\([[9,1,3]]\)</span> codes. Conversely, errors that commute with every generator but lie outside <span class="math math-inline">\(S\)</span>—here any single <span class="math math-inline">\(Z_i\)</span>, which flips the logical phase—produce the trivial syndrome and go undetected. <a href="#fnref2" class="footnote-backref">↩︎</a></p>
 </li>
 </ol>
 </section>
